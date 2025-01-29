@@ -1,17 +1,4 @@
-%%{
-  init: {
-    'theme': 'base',
-    'themeVariables': {
-      'primaryColor': '#4682B4',
-      'lineColor': '#4169E1',
-      'fontFamily': 'Segoe UI, sans-serif'
-    },
-    'flowchart': {
-      'curve': 'linear',
-      'htmlLabels': true
-    }
-  }
-}%%
+:::mermaid
 
 flowchart TD
     classDef primary fill:#E1F0FF,stroke:#4A90E2,stroke-width:2px
@@ -85,3 +72,4 @@ flowchart TD
     class A5,B4,B7,B10,C5 error
     class A0,B11,C9 success
     class A7 monitor
+:::
