@@ -1,0 +1,28 @@
+# Folder Structure
+
+The framework follows a structured **folder hierarchy**:
+
+```mermaid
+graph TD;
+    A[eTiQa_Test_Automation] --> B[Test_Scripts]
+    A --> C[Test_Data]
+    A --> D[Test_Reports]
+    A --> E[Function_Libraries]
+    A --> F[Object_Repositories]
+    A --> G[Batch_Files]
+
+    C --> C1[Controller File]
+    C --> C2[Generic Test Data]
+    C --> C3[App-Specific Test Data]
+
+    D --> D1[UFT One Reports]
+    D --> D2[Word Reports]
+    D --> D3[Excel Reports]
+
+    E --> E1[Generic Functions]
+    E --> E2[App-Specific Functions]
+
+    F --> F1[App-Specific Repositories]
+
+    G --> G1[Batch Execution Configs]
+    G --> G2[CI/CT Execution Configs]
