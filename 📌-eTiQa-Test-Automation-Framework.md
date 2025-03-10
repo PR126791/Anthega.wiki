@@ -4,21 +4,7 @@
 <p>Welcome to the UFT One Test Automation Framework wiki! This documentation provides comprehensive guidance on using our test automation framework developed for insurance applications.</p>
 <h2>About This Framework</h2>
 <p>This framework was designed to automate testing for insurance applications, initially tailored for the CLS application but extensible to other applications. It follows a hybrid approach combining data-driven and keyword-driven methodologies to maximize reusability and maintainability.</p>
-<h2>Quick Navigation</h2>
-<ul>
-<li><a href="https://claude.ai/chat/Framework-Overview">Framework Overview</a></li>
-<li><a href="https://claude.ai/chat/Directory-Structure">Directory Structure</a></li>
-<li><a href="https://claude.ai/chat/Getting-Started">Getting Started</a></li>
-<li><a href="https://claude.ai/chat/Creating-Test-Scripts">Creating Test Scripts</a></li>
-<li><a href="https://claude.ai/chat/Working-with-Test-Data">Working with Test Data</a></li>
-<li><a href="https://claude.ai/chat/Function-Libraries">Function Libraries</a></li>
-<li><a href="https://claude.ai/chat/Object-Repositories">Object Repositories</a></li>
-<li><a href="https://claude.ai/chat/Batch-Execution">Batch Execution</a></li>
-<li><a href="https://claude.ai/chat/Test-Reporting">Test Reporting</a></li>
-<li><a href="https://claude.ai/chat/Example-Test-Cases">Example Test Cases</a></li>
-<li><a href="https://claude.ai/chat/Troubleshooting">Troubleshooting</a></li>
-<li><a href="https://claude.ai/chat/FAQ">FAQ</a></li>
-</ul>
+
 <h2>For New Users</h2>
 <p>If you're new to this framework, we recommend starting with the <a href="https://claude.ai/chat/Framework-Overview">Framework Overview</a> and then proceeding to the <a href="https://claude.ai/chat/Getting-Started">Getting Started</a> guide.</p>
 <hr>
