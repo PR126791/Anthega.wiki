@@ -19,6 +19,25 @@ graph TD
     G --> H[CI/CT Integration]
     end
 ```
+
+## Key Features
+
+* **Modular Design**: Clear separation of test scripts, test data, and function libraries
+* **Reusable Components**: Functions/keywords/methods organized by business functionality/as per requirements
+* **Flexible Data Management**: Support for both generic and application-specific test data
+* **Comprehensive Reporting**: Technical reports, business-friendly evidence, and verification details
+* **Batch Execution**: Capability to run multiple test cases in sequence
+* **CI/CT Integration**: Support for automated execution in CI/CT pipelines
+* **Error Handling**: Detailed error reporting with screenshots for troubleshooting
+
+## Design Principles
+
+1. **Separation of Concerns**: Keep test data, test logic, and object identification separate
+2. **Reusability**: Create modular functions/keywords/methods that can be reused across test cases
+3. **Maintainability**: Minimize the impact of UI changes on test scripts
+4. **Readability**: Write clear, self-documenting code with proper naming conventions
+5. **Extensibility**: Design to accommodate new applications and features easily
+
 ## 📂 Explanation of Components
 
 ### 📌 Test Controller
