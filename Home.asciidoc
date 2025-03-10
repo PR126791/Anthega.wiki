@@ -1,5 +1,4 @@
 
-# eTiQa Test Automation Framework
 
 
 
