@@ -48,7 +48,11 @@ Before using the framework, follow these steps:
 
 ### 📌 Prerequisites
 - Install **UFT One** and required add-ins. for example Web,PDF UI etc depends on the requirements(Supported Versions: 15.x and above)
+- Set up folder strcture
+    pls refer Folder structure section of the document for more information
+- Configure Controller Execution Files
+- Run a Sample Test Script
+   Open UFT One
+   Load the test script from Test_Scripts
+   Execute the script to verify setup
 
-
-### 🚀 Set up folder strcture
-- pls refer Folder structure section of the document for more information
