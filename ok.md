@@ -100,7 +100,68 @@ sequenceDiagram
     Framework->>Reports: Captures Results & Screenshots
     Reports->>User: Provides Execution Summary
 ```
-### 📝 Steps to Use the Framework
+
+#### 🔄 Explaination
+
+ 🧑‍💻 User → 🏗️ Framework: Selects Test Cases from Controller  
+- The process begins with the user selecting which test cases to run from a controller file or interface.  
+- This controller typically contains information about:  
+  - ✅ Which test scenarios to execute  
+  - 🔢 Execution order  
+  - 📊 Associated test data files 
+
+---
+
+ 🏗️ Framework → 🛠️ Test_Tool: Create Function/Keyword Libraries  
+- The framework loads or creates the necessary function libraries and keywords.  
+- These libraries contain reusable code components that implement business functions.  
+- The implementation depends on the test tool being used:  
+  - 🎭 UFT One  
+  - 🌐 Katalon 
+  - ... and others  
+
+---
+
+ 🛠️ Test_Tool → 📊 Test_Data: Fetches Required Test Data  
+- The test tool retrieves the test data needed for execution.  
+- Sources of test data may include:  for now it supports excel but can be extended below data sources
+  - 📑 Excel sheets  
+  - 📄 CSV files  
+  - 🗄️ Databases  
+  - 🔗 Other external sources  
+- Data includes test inputs, expected results, and configuration parameters.  
+
+---
+
+ 🛠️ Test_Tool → 🏗️ Framework: Executes Test Steps  
+- The actual test execution occurs as the tool runs through the test steps.  
+- It uses:  
+  - 🔄 Function libraries/keyword files  
+  - 📊 Test data  
+  - 🎯 Application interactions  
+- Test steps are executed in sequence as per test case design.  
+
+---
+
+ 🏗️ Framework → 📑 Reports: Captures Results & Screenshots  
+- The framework captures the results of each test step: ✅ Pass / ❌ Fail  
+- 📸 Screenshots are taken at key points or when failures occur.  
+- 📜 Logs are generated with detailed execution information.  
+- All data is structured into organized reports.  
+
+---
+
+ 📑 Reports → 🧑‍💻 User: Provides Execution Summary  
+- The framework generates and delivers execution reports to the user.  
+- Reports include:  
+  - 📊 Test results  
+  - 📎 Evidence (screenshots, logs)  
+- Helps users understand what passed, what failed, and why.  
+
+---
+
+
+## 📝 Steps to Use the Framework
 
 * 1️⃣ Understand Business Requirements: Identify functionalities to be automated.
 * 2️⃣ Create Function/keyword Libraries: Implement reusable functions/methods
