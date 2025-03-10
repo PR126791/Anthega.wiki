@@ -5,23 +5,33 @@
 <h2>About This Framework</h2>
 <p>This framework was designed to automate testing for insurance applications, initially tailored for the CLS application but extensible to other applications. It follows a hybrid approach combining data-driven and keyword-driven methodologies to maximize reusability and maintainability.</p>
 
-<h2>For New Users</h2>
-<p>If you're new to this framework, we recommend starting with the <a href="https://claude.ai/chat/Framework-Overview">Framework Overview</a> and then proceeding to the <a href="https://claude.ai/chat/Getting-Started">Getting Started</a> guide.</p>
+
 <hr>
 <h1>Framework Overview</h1>
 <h2>Architecture</h2>
 <p>Our UFT One Test Automation Framework follows a modular architecture that separates test scripts, test data, function libraries, and object repositories. This separation enables better maintainability and reusability of components.</p>
-<pre><code class="language-mermaid">graph TD
-    A[Test Controller] --&gt; B[Test Scripts]
-    B --&gt; C[Function Libraries]
-    B --&gt; D[Test Data]
-    C --&gt; E[Object Repositories]
-    B --&gt; F[Test Reports]
+
+```mermaid
+graph TD
+    A[Test Controller] --> B[Test Scripts]
+    B --> C[Function Libraries]
+    B --> D[Test Data]
+    C --> E[Object Repositories]
+    B --> F[Test Reports]
+    
     subgraph "Execution Flow"
-    A --&gt; G[Batch Execution]
-    G --&gt; H[CI/CT Integration]
+    A --> G[Batch Execution]
+    G --> H[CI/CT Integration]
     end
-</code></pre>
+    
+    style A fill:#f9f,stroke:#333,stroke-width:2px
+    style B fill:#bbf,stroke:#333,stroke-width:1px
+    style C fill:#dfd,stroke:#333,stroke-width:1px
+    style D fill:#ffd,stroke:#333,stroke-width:1px
+    style E fill:#fdd,stroke:#333,stroke-width:1px
+    style F fill:#dff,stroke:#333,stroke-width:1px
+```
+
 <h2>Key Features</h2>
 <ul>
 <li><strong>Modular Design</strong>: Clear separation of test scripts, test data, and function libraries</li>
