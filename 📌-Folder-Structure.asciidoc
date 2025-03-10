@@ -47,11 +47,8 @@ graph TD;
 Before using the framework, follow these steps:
 
 ### 📌 Prerequisites
-- Install **UFT One** (Supported Versions: 15.x and above)
-- Set up the **test environment (Test Data, Configs)**
-- Ensure access to **object repositories and function libraries**
+- Install **UFT One** and required add-ins. for example Web,PDF UI etc depends on the requirements(Supported Versions: 15.x and above)
 
-### 🚀 Installation
-1️⃣ **Clone the GitHub repository**  
-   ```sh
-   git clone https://github.com/your-org/eTiQa_Test_Automation.git
+
+### 🚀 Set up folder strcture
+- pls refer Folder structure section of the document for more information
