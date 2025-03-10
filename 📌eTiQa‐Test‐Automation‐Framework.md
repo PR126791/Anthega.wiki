@@ -99,7 +99,7 @@ Contains reusable functions organized into:
 
 ### Object_Repositories
 
-Stores application-specific object repositories that define UI element properties for UFT One to recognize.
+Stores application-specific object repositories that define UI element properties for UFT One to recognize. In CLS, we are not using OR but it can be uased depends on the requirement
 
 ### Batch_Files
 
@@ -336,40 +336,6 @@ graph TD
     C --> G[Login Functions]
     C --> H[Policy Functions]
     C --> I[Claims Functions]
-```
-
----
-
-# Object Repositories
-
-Object repositories store the UI element definitions for the application under test, making it easier to maintain scripts when the UI changes.
-
-## Creating Object Repositories
-
-1. Use UFT One's Object Repository Manager to capture application objects
-2. Organize objects by page or functional area
-3. Use descriptive names that reflect the purpose of each object
-
-## Best Practices
-
-1. **Naming Convention**: Use descriptive names (e.g., `btn_CreatePolicy`, `txt_PolicyNumber`)
-2. **Smart Identification**: Configure smart identification properties for dynamic objects
-3. **Maintenance**: Regularly update repositories as the application changes
-4. **Reusability**: Share common objects across repositories when appropriate
-
-## Sample Object Structure
-
-```mermaid
-graph TD
-    A[Object Repository] --> B[Login Page]
-    A --> C[Policy Creation Page]
-    A --> D[Customer Details Page]
-    B --> E[txt_Username]
-    B --> F[txt_Password]
-    B --> G[btn_Login]
-    C --> H[btn_NewPolicy]
-    C --> I[dropdown_PolicyType]
-    C --> J[btn_Submit]
 ```
 
 ---
