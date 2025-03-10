@@ -8,20 +8,8 @@
 
 # eTiQa Test Automation Framework
 
-## Overview
+
 The **eTiQa Test Automation Framework** is designed specifically for automating the **CLS Application** but can be extended for other applications. It provides a structured approach to test automation using **UFT One**.
-
-## How It Works
-Users need a **clear business understanding** before automating functionalities. The framework follows a structured approach:  
-
-1️⃣ **Create Function Libraries** for functionalities  
-2️⃣ **Write Reusable Functions** inside VBScript classes  
-3️⃣ **Define Test Data** (single sheet or per functionality)  
-4️⃣ **Set Up Controller File** to manage test execution  
-5️⃣ **Run Tests and Review Reports**  
-
-📌 Navigate through the sidebar to explore detailed documentation.
-
 
 # Framework Overview
 
