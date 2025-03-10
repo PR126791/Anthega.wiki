@@ -1,0 +1,101 @@
+Test Automation Framework
+
+Overview
+
+This framework is designed to be tool-agnostic, meaning it can be implemented in any test automation tool, including UFT One, Katalon, or Selenium. It provides a structured approach to test automation by separating key components such as test scripts, function libraries, test data, and reports.
+
+Architecture
+
+The framework follows a modular architecture that separates test scripts, test data, function libraries, and object repositories. This ensures better maintainability and reusability.
+
+```mermaid
+graph TD
+    A[Test Controller] --> B[Test Scripts]
+    B --> C[Function Libraries]
+    B --> D[Test Data]
+    C --> E[Object Repositories]
+    B --> F[Test Reports]
+    subgraph "Execution Flow"
+    A --> G[Batch Execution]
+    G --> H[CI/CT Integration]
+    end
+```
+Explanation of Components
+
+Test Controller
+
+Centralized file where users select test cases for execution.
+
+Controls batch execution and manages execution results.
+
+Test Scripts
+
+Contains automation scripts for different applications.
+
+Uses function libraries for implementation.
+
+Function Libraries
+
+Stores reusable functions categorized as generic or application-specific.
+
+Functions are created based on business functionality.
+
+Test Data
+
+Contains controller files for batch execution.
+
+Stores both generic and application-specific test data.
+
+Object Repositories
+
+Stores UI element properties for automation tools that require object identification.
+
+In some cases, this may not be used depending on the framework design.
+
+Test Reports
+
+Generates reports in multiple formats, such as:
+
+Technical reports for automation engineers.
+
+Word documents for test evidence.
+
+Excel reports for verification details.
+
+Execution Flow
+
+The test controller manages batch execution.
+
+CI/CT integration ensures automated execution in pipelines.
+
+How It Works
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Framework
+    participant Test_Tool
+    participant Test_Data
+    participant Reports
+
+    User->>Framework: Selects Test Cases from Controller
+    Framework->>Test_Tool: Loads Function Libraries
+    Test_Tool->>Test_Data: Fetches Required Test Data
+    Test_Tool->>Framework: Executes Test Steps
+    Framework->>Reports: Captures Results & Screenshots
+    Reports->>User: Provides Execution Summary
+```
+
+Steps to Use the Framework
+
+Understand Business Requirements: Identify functionalities to be automated.
+
+Create Function Libraries: Implement reusable functions in separate files.
+
+Define Test Data: Structure test data in a way that suits the test cases.
+
+Setup Test Controller: Manage test case execution via a controller file.
+
+Execute and Analyze Reports: Run tests and review detailed execution reports.
+
+This structured approach ensures better maintainability, scalability, and usability of the framework.
