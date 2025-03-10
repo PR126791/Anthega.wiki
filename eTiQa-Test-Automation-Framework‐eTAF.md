@@ -1,4 +1,4 @@
-# 📌 eTiQa Test Automation Framework
+
 
 ## 🏗️ Overview
 
