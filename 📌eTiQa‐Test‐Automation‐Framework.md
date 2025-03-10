@@ -550,9 +550,10 @@ EndTest
 **Problem**: UFT One cannot find an object in the application.
 
 **Solution**:
-1. Update the object repository with the current properties
-2. Check if the application has changed
-3. Use smart identification or descriptive programming as alternatives
+1. Check necessary add-ins are loaded
+2. Update the Test objects with the unique properties
+3. Check if the application has changed
+4. if nothing works, pls raise a request to tool's vendor
 
 ### Test Data Issues
 
@@ -594,22 +595,8 @@ A: Yes, while initially designed for insurance applications, the framework is fl
 
 A: Create application-specific folders in Object_Repositories, Function_Libraries, and Test_Data, then develop reusable functions and object repositories for the new application.
 
-## Technical Questions
-
-**Q: How do I handle dynamic objects that change properties?**
-
-A: Use smart identification in UFT One or implement descriptive programming techniques in your function libraries.
-
-**Q: Can I run tests in parallel?**
-
-A: Yes, with some configuration. Modify the batch execution mechanism to launch multiple UFT One instances with different test cases.
-
-**Q: How do I integrate with our CI/CT pipeline?**
-
-A: Use the batch files in the Batch_Files folder, which are designed to be triggered by CI/CT tools. Configure the tool to execute these batch files and collect the reports.
 
 ## Support
 
 For additional questions or support, please contact:
 - Framework Support Team: [Your Support Email]
-- Internal Wiki: [Your Wiki URL]
