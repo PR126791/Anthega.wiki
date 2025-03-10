@@ -6,10 +6,29 @@
 <p>This framework was designed to automate testing for insurance applications, initially tailored for the CLS application but extensible to other applications. It follows a hybrid approach combining data-driven and keyword-driven methodologies to maximize reusability and maintainability.</p>
 
 
-<hr>
-<h1>Framework Overview</h1>
-<h2>Architecture</h2>
-<p>Our UFT One Test Automation Framework follows a modular architecture that separates test scripts, test data, function libraries, and object repositories. This separation enables better maintainability and reusability of components.</p>
+# eTiQa Test Automation Framework
+
+## Overview
+The **eTiQa Test Automation Framework** is designed specifically for automating the **CLS Application** but can be extended for other applications. It provides a structured approach to test automation using **UFT One**.
+
+## Key Features
+✅ Modular and reusable function libraries  
+✅ Supports batch execution with a controller file  
+✅ Generates **UFT One, Word, and Excel reports** for verification  
+✅ Designed to be **scalable and extendable** for future applications  
+✅ Supports **CI/CD execution** via batch files  
+
+## How It Works
+Users need a **clear business understanding** before automating functionalities. The framework follows a structured approach:  
+
+1️⃣ **Create Function Libraries** for functionalities  
+2️⃣ **Write Reusable Functions** inside VBScript classes  
+3️⃣ **Define Test Data** (single sheet or per functionality)  
+4️⃣ **Set Up Controller File** to manage test execution  
+5️⃣ **Run Tests and Review Reports**  
+
+📌 Navigate through the sidebar to explore detailed documentation.
+
 
 ```mermaid
 graph TD
@@ -104,7 +123,7 @@ graph TD
 <h2>Prerequisites</h2>
 <p>Before using the framework, ensure you have:</p>
 <ul>
-<li>UFT One installed (version 14.0 or higher recommended)</li>
+<li>UFT One installed (version 15.0 or higher recommended)</li>
 <li>Basic understanding of VBScript</li>
 <li>Access credentials for the application under test</li>
 <li>Clear understanding of the business functionality to be automated</li>
@@ -128,24 +147,26 @@ graph TD
 <li>Add the test case to the controller file</li>
 <li>Execute and verify results</li>
 </ol>
-<pre><code class="language-mermaid">graph TD
-    A[Understand Business Requirements] --&gt; B[Identify Reusable Components]
-    B --&gt; C[Create Function Libraries]
-    B --&gt; D[Set Up Object Repositories]
-    B --&gt; E[Prepare Test Data]
-    C --&gt; F[Create Test Script]
-    D --&gt; F
-    E --&gt; F
-    F --&gt; G[Add to Controller File]
-    G --&gt; H[Execute and Verify]
-</code></pre>
+
+graph TD
+    A[Understand Business Requirements] --> B[Identify Reusable Components]
+    B --> C[Create Function Libraries]
+    B --> D[Set Up Object Repositories]
+    B --> E[Prepare Test Data]
+    C --> F[Create Test Script]
+    D --> F
+    E --> F
+    F --> G[Add to Controller File]
+    G --> H[Execute and Verify]
+
+
 <hr>
 <h1>Creating Test Scripts</h1>
 <p>Test scripts are the entry point for test execution. They coordinate the use of function libraries, test data, and object repositories to implement specific test scenarios.</p>
 <h2>Best Practices</h2>
 <ol>
-<li><strong>One script per business scenario</strong>: Each test script should focus on a single business scenario</li>
-<li><strong>Minimal code in test scripts</strong>: Use function libraries for implementation details</li>
+<li><strong>One script per Product or depends on requirement</strong>: Each test script should focus on a single business scenario</li>
+<li><strong>Minimal code in test scripts</strong>: Use function libraries for implementation details of each functionality</li>
 <li><strong>Clear naming convention</strong>: Use descriptive names that reflect the business scenario</li>
 <li><strong>Error handling</strong>: Implement proper error handling for graceful failures</li>
 </ol>
@@ -676,8 +697,6 @@ graph TD
     F --> G[Add to Controller File]
     G --> H[Execute and Verify]
 ```
-
----
 
 # Creating Test Scripts
 
