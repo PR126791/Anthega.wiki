@@ -100,66 +100,34 @@ sequenceDiagram
  - Uploads test reports to CI/CT dashboards.
  - Provides logs, screenshots, and execution history.
 
-## Key Features
+## ✨ **Key Features**  
 
-* **Modular Design**: Clear separation of test scripts, test data, and function libraries
-* **Reusable Components**: Functions/keywords/methods organized by business functionality/as per requirements
-* **Flexible Data Management**: Support for both generic and application-specific test data
-* **Comprehensive Reporting**: Technical reports, business-friendly evidence, and verification details
-* **Batch Execution**: Capability to run multiple test cases in sequence
-* **CI/CT Integration**: Support for automated execution in CI/CT pipelines
-* **Error Handling**: Detailed error reporting with screenshots for troubleshooting
+✅ **📦 Modular Design**: Clear separation of **test scripts, test data, and function libraries**  
+✅ **🔄 Reusable Components**: Functions/keywords/methods **organized by business functionality**  
+✅ **📊 Flexible Data Management**: Supports **both generic & application-specific test data**  
+✅ **📜 Comprehensive Reporting**:  
+   - 🛠️ **Technical reports**  
+   - 📎 **Business-friendly evidence**  
+   - ✅ **Verification details**  
+✅ **🔀 Batch Execution**: Run **multiple test cases in sequence**  
+✅ **⚡ CI/CT Integration**: Supports **automated execution in CI/CT pipelines**  
+✅ **🛑 Error Handling**:  
+   - 🔍 **Detailed error reporting**  
+   - 📸 **Screenshots for troubleshooting**  
 
-## Design Principles
+---
 
-1. **Separation of Concerns**: Keep test data, test logic, and object identification separate
-2. **Reusability**: Create modular functions/keywords/methods that can be reused across test cases
-3. **Maintainability**: Minimize the impact of UI changes on test scripts
-4. **Readability**: Write clear, self-documenting code with proper naming conventions
-5. **Extensibility**: Design to accommodate new applications and features easily
+## 🎯 **Design Principles**  
 
-## 📂 Explanation of Components
+1️⃣ **🛠️ Separation of Concerns**: Keep **test data, test logic, and object identification separate**  
+2️⃣ **♻️ Reusability**: Create **modular functions/keywords/methods** that can be reused across test cases  
+3️⃣ **🛡️ Maintainability**: Minimize the impact of **UI changes** on test scripts  
+4️⃣ **📖 Readability**: Write **clear, self-documenting code** with proper naming conventions  
+5️⃣ **🚀 Extensibility**: Design to **easily accommodate new applications and features**  
 
-### 📌 Test Controller
+---
 
-Centralized file where users select test cases for execution.
-
-Controls batch execution and manages execution results.
-
-### 📜 Test Scripts
-
-Contains automation scripts for different applications.
-
-Uses function libraries for implementation.
-
-### 🛠️ Function Libraries/Keywords/methods
-
-Stores reusable functions/keywords/methods categorized as generic or application-specific.
-
-Functions are created based on business functionality.
-
-### 📊 Test Data
-
-Contains controller files for batch execution.
-
-Stores both generic and application-specific test data.
-
-### 🗂️ Object Repositories
-
-Stores UI element properties for automation tools that require object identification.
-
-In some cases, this may not be used depending on the framework design.
-
-### 📑 Test Reports
-
-Generates reports in multiple formats, such as:
-
-Technical reports for automation engineers.
-
-Word documents for test evidence.
-
-Excel reports for verification details.
-
+🌟 **Built for Scalability, Efficiency & Continuous Testing!**
 
 ## 📝 Steps to Use the Framework
 
