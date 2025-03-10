@@ -107,6 +107,24 @@ Contains configuration files for:
 - Batch execution of test scripts
 - CI/CT integration settings
 
+### How It works
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Framework
+    participant UFT_One
+    participant Test_Data
+    participant Reports
+
+    User->>Framework: Selects Test Cases from Controller
+    Framework->>UFT_One: Loads Function Libraries & Object Repositories
+    UFT_One->>Test_Data: Fetches Required Test Data
+    UFT_One->>Framework: Executes Test Steps
+    Framework->>Reports: Captures Results & Screenshots
+    Reports->>User: Provides Execution Summary
+```
+
 ---
 
 # Getting Started
@@ -115,7 +133,7 @@ Contains configuration files for:
 
 Before using the framework, ensure you have:
 
-* UFT One installed (version 14.0 or higher recommended)
+* UFT One installed (version 15.0 or higher recommended)
 * Basic understanding of VBScript
 * Access credentials for the application under test
 * Clear understanding of the business functionality to be automated
