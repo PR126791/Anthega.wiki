@@ -7,18 +7,98 @@ This framework is designed to be tool-agnostic, meaning it can be implemented in
 ## 🏛️ Architecture
 
 The framework follows a modular architecture that separates test scripts, test data, function libraries, and object repositories. This ensures better maintainability and reusability.
+
 ```mermaid
-graph TD
-    A[Test Controller] --> B[Test Scripts]
-    B --> C[Function Libraries]
-    B --> D[Test Data]
-    C --> E[Object Repositories]
-    B --> F[Test Reports]
-    subgraph "Execution Flow"
-    A --> G[Batch Execution]
-    G --> H[CI/CT Integration]
-    end
+sequenceDiagram
+    participant User
+    participant Framework
+    participant Test_Tool
+    participant Test_Data
+    participant Reports
+    participant CI/CT_Pipeline
+
+    User->>Framework: Selects Test Cases from Controller
+    Framework->>Test_Tool: Load Function/Keyword Libraries
+    Test_Tool->>Test_Data: Fetches Required Test Data
+    Test_Tool->>Framework: Executes Test Steps
+    Framework->>Reports: Captures Results & Screenshots
+    Reports->>User: Provides Execution Summary
+
+    CI/CT_Pipeline->>Framework: Trigger Execution via Pipeline
+    Framework->>Test_Tool: Execute Tests in Batch Mode
+    Reports->>CI/CT_Pipeline: Publish Execution Reports
 ```
+
+### 🔄 Execution Flow
+
+ 🧑‍💻 User → 🏗️ Framework: Selects Test Cases from Controller  
+- The process begins with the user selecting which test cases to run from a controller file or interface.  
+- This controller typically contains information about:  
+  - ✅ Which test scenarios to execute  
+  - 🔢 Execution order  
+  - 📊 Associated test data files 
+
+---
+
+ 🏗️ Framework → 🛠️ Test_Tool: Create Function/Keyword Libraries  
+- The framework loads or creates the necessary function libraries and keywords.  
+- These libraries contain reusable code components that implement business functions.  
+- The implementation depends on the test tool being used:  
+  - 🎭 UFT One  
+  - 🌐 Katalon 
+  - ... and others  
+
+---
+
+ 🛠️ Test_Tool → 📊 Test_Data: Fetches Required Test Data  
+- The test tool retrieves the test data needed for execution.  
+- Sources of test data may include:  for now it supports excel but can be extended below data sources
+  - 📑 Excel sheets  
+  - 📄 CSV files  
+  - 🗄️ Databases  
+  - 🔗 Other external sources  
+- Data includes test inputs, expected results, and configuration parameters.  
+
+---
+
+ 🛠️ Test_Tool → 🏗️ Framework: Executes Test Steps  
+- The actual test execution occurs as the tool runs through the test steps.  
+- It uses:  
+  - 🔄 Function libraries/keyword files  
+  - 📊 Test data  
+  - 🎯 Application interactions  
+- Test steps are executed in sequence as per test case design.  
+
+---
+
+ 🏗️ Framework → 📑 Reports: Captures Results & Screenshots  
+- The framework captures the results of each test step: ✅ Pass / ❌ Fail  
+- 📸 Screenshots are taken at key points or when failures occur.  
+- 📜 Logs are generated with detailed execution information.  
+- All data is structured into organized reports.  
+
+---
+
+ 📑 Reports → 🧑‍💻 User: Provides Execution Summary  
+- The framework generates and delivers execution reports to the user.  
+- Reports include:  
+  - 📊 Test results  
+  - 📎 Evidence (screenshots, logs)  
+- Helps users understand what passed, what failed, and why.  
+
+---
+
+
+ 🔄 CI/CT_Pipeline → 🏗️ Framework: Triggers Execution
+- Batch execution mode runs test cases in CI/CD pipelines.
+- Can be integrated with:
+  - 🏗️ Azure DevOps
+  - 🔁 Jenkins
+  -  🏢 GitHub Actions
+
+ 🏗️ Framework → 📑 Reports: Publishes Execution Reports
+ - Uploads test reports to CI/CT dashboards.
+ - Provides logs, screenshots, and execution history.
 
 ## Key Features
 
@@ -79,86 +159,6 @@ Technical reports for automation engineers.
 Word documents for test evidence.
 
 Excel reports for verification details.
-
-### 🔄 Execution Flow
-
-The test controller manages batch execution.
-
-CI/CT integration ensures automated execution in pipelines.
-```mermaid
-sequenceDiagram
-    participant User
-    participant Framework
-    participant Test_Tool
-    participant Test_Data
-    participant Reports
-
-    User->>Framework: Selects Test Cases from Controller
-    Framework->>Test_Tool: create Function/keyword Libraries
-    Test_Tool->>Test_Data: Fetches Required Test Data
-    Test_Tool->>Framework: Executes Test Steps
-    Framework->>Reports: Captures Results & Screenshots
-    Reports->>User: Provides Execution Summary
-```
-
-#### 🔄 Explaination
-
- 🧑‍💻 User → 🏗️ Framework: Selects Test Cases from Controller  
-- The process begins with the user selecting which test cases to run from a controller file or interface.  
-- This controller typically contains information about:  
-  - ✅ Which test scenarios to execute  
-  - 🔢 Execution order  
-  - 📊 Associated test data files 
-
----
-
- 🏗️ Framework → 🛠️ Test_Tool: Create Function/Keyword Libraries  
-- The framework loads or creates the necessary function libraries and keywords.  
-- These libraries contain reusable code components that implement business functions.  
-- The implementation depends on the test tool being used:  
-  - 🎭 UFT One  
-  - 🌐 Katalon 
-  - ... and others  
-
----
-
- 🛠️ Test_Tool → 📊 Test_Data: Fetches Required Test Data  
-- The test tool retrieves the test data needed for execution.  
-- Sources of test data may include:  for now it supports excel but can be extended below data sources
-  - 📑 Excel sheets  
-  - 📄 CSV files  
-  - 🗄️ Databases  
-  - 🔗 Other external sources  
-- Data includes test inputs, expected results, and configuration parameters.  
-
----
-
- 🛠️ Test_Tool → 🏗️ Framework: Executes Test Steps  
-- The actual test execution occurs as the tool runs through the test steps.  
-- It uses:  
-  - 🔄 Function libraries/keyword files  
-  - 📊 Test data  
-  - 🎯 Application interactions  
-- Test steps are executed in sequence as per test case design.  
-
----
-
- 🏗️ Framework → 📑 Reports: Captures Results & Screenshots  
-- The framework captures the results of each test step: ✅ Pass / ❌ Fail  
-- 📸 Screenshots are taken at key points or when failures occur.  
-- 📜 Logs are generated with detailed execution information.  
-- All data is structured into organized reports.  
-
----
-
- 📑 Reports → 🧑‍💻 User: Provides Execution Summary  
-- The framework generates and delivers execution reports to the user.  
-- Reports include:  
-  - 📊 Test results  
-  - 📎 Evidence (screenshots, logs)  
-- Helps users understand what passed, what failed, and why.  
-
----
 
 
 ## 📝 Steps to Use the Framework
