@@ -238,9 +238,20 @@ graph TD
 
 ## Naming Conventions
 
-* **Test Scripts**: `[Functionality]_[Scenario].vbs` (e.g., `Policy_Creation.vbs`)
-* **Function Libraries**: `[Module]Functions.vbs` (e.g., `PolicyFunctions.vbs`)
-* **Object Repositories**: `[Module].tsr` (e.g., `PolicyCreation.tsr`)
+### Test Scripts
+- `Productwise or generic name`  
+  - **Example:** `EPTL`  
+
+### Function Libraries
+
+### Application-Specific Function Libraries
+- **Format:** `CLS.Functionality.<FunctionalityName>`  
+  - **Example:** `CLS.Functionality.Alteration`  
+
+### Generic Function Libraries
+- **Format:** `Global.Lib.<LibraryName>`  
+  - **Example:** `Global.Lib.DateTime`  
+
 
 ---
 
@@ -254,25 +265,46 @@ The controller file determines which test cases to run during batch execution.
 
 ### Structure
 
-| Test Case ID | Test Case Description | Execute (Y/N) | Test Data Sheet | Status | Execution Time | Error Details |
-|--------------|----------------------|--------------|----------------|--------|----------------|--------------|
-| TC001        | Create New Policy    | Y            | PolicyData     |        |                |              |
-| TC002        | Policy Endorsement   | N            | EndorsementData|        |                |              |
+| Test Case Name  | Platform | OS   | Environment | Requestor/Assigned To | TCID  | App Name | Functionality    | Product                 | Dependent Test Case Reference | Test Data Sheet Reference | Execute (Y/N) | ON_FAILURE | Defect (Y/N) | Defect ID | Duration (in sec) | Execution Status | Error Message if any | Comments/Remarks |
+|----------------|---------|------|-------------|-----------------------|------|----------|-----------------|-------------------------|----------------------------|--------------------------|--------------|-----------|-------------|----------|-----------------|----------------|------------------|-----------------|
+| Proposal creator | Web| window  | UAT         | Krishna                 | TC001 | CLS     | UnderWriting | Elite Plus Takaful Link | N/A                        | New Application         | N            |           |             |          |                 |                |                  |                 |
+
+### Key Columns:
+- **Test Case Name**: Name of the test case to be executed.
+- **Platform**: Indicates whether the test is for Mobile, Web, or Desktop.
+- **OS**: Operating system on which the test will be executed.
+- **Environment**: Defines the execution environment (UAT, Production, etc.).
+- **Requestor/Assigned To**: Person responsible for the test case.
+- **TCID**: Unique test case identifier.
+- **App Name**: Application under test.
+- **Functionality**: The business functionality being validated.
+- **Product**: The specific product under test.
+- **Dependent Test Case Reference**: References any test cases that must be executed before this one.
+- **Test Data Sheet Reference**: Specifies the test data file required for execution.
+- **Execute (Y/N)**: Determines if the test case should be executed.
+- **ON_FAILURE**: Defines the action to be taken on failure.
+- **Defect (Y/N)**: Specifies if a defect is logged.
+- **Defect ID**: Stores the defect ID if applicable.
+- **Duration (in sec)**: Execution time of the test case.
+- **Execution Status**: Final result of the test case execution.
+- **Error Message if any**: Captures error details.
+- **Comments/Remarks**: Any additional notes related to execution.
+
+### Purpose
+The controller file is used to manage and control test executions, ensuring dependencies, execution conditions, and reporting are properly handled.
+
 
 ## Test Data Organization
 
-There are two types of test data files:
-
-1. **Generic Test Data**: Reusable across applications (e.g., customer profiles, common configuration)
-2. **Application-Specific Test Data**: Tailored for specific applications (e.g., policy details)
+1. **Application/Functionality-Specific Test Data**: Tailored for specific applications (e.g., CLS)
 
 ### Sample Test Data Format
 
 ```mermaid
 graph TD
-    A[Test Data Excel File] --> B[Sheet 1: New Policy]
-    A --> C[Sheet 2: Policy Renewal]
-    A --> D[Sheet 3: Endorsement]
+    A[Test Data Excel File] --> B[Sheet 1: ProposalVerification]
+    A --> C[Sheet 2: UnderWriting]
+    A --> D[Sheet 3: PolicyVerification]
     B --> E[Multiple Test Cases with Different Data Sets]
 ```
 
