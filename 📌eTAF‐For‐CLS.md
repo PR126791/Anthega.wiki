@@ -149,10 +149,8 @@ Test scripts are the entry point for test execution. They coordinate the use of 
 3. **Clear naming convention**: Use descriptive names that reflect the business scenario
 4. **Error handling**: Implement proper error handling for graceful failures
 
-## Script Structure
+## Driver Script Structure
 
-Driver Script Structure
-1. Overview
 
 The driver script is responsible for:
 
@@ -162,6 +160,36 @@ The driver script is responsible for:
  * Iterating through test cases and executing corresponding functionalities.
  * Handling dependencies and failure scenarios.
  * Generating reports (Excel & Word documents).
+
+### Script Components
+
+#### Flow Definition
+- Maintains different test execution flows with corresponding functionalities.  
+- Uses a dictionary (`Scripting.Dictionary`) to store flows.  
+
+#### Test Data Mapping
+- Maps functionalities to specific test data sheets.  
+
+#### Environment Setup
+- Configures file paths for the **Controller Excel** and **Reports Folder**.  
+
+#### Database Connection
+- Establishes an **ADODB Connection** to read data from Excel.  
+- Retrieves execution records from the **Controller Sheet**.  
+
+#### Execution Controller
+- Iterates through the recordset to execute functionalities.  
+- Stores execution metadata in environment variables.  
+- Calls specific functions like `ExecuteAction()`, `CreateVerificationExcel()`, etc.  
+
+#### Dependency Handling
+- Checks for dependent test cases and retrieves required field values from previous runs.  
+
+#### Report Generation
+- Creates **Excel** verification files for test execution logs.  
+- Creates **Word** documents for execution reports with screenshots.  
+
+---
 
 Below is the flowchart representation of how the Driver Script operates:
 
@@ -187,19 +215,26 @@ graph TD
     G -- No --> R[Close Database Connection]
     R --> S[End]
 ```
-4. Key Functions Explained
-4.1. GetRecordset()
-Fetches records from the Excel Controller based on filtering criteria (Execute (Y/N)).
-4.2. ProcessRecords()
-Iterates through the recordset and executes functionalities.
-4.3. ExecuteAction()
-Calls the specific function corresponding to the Functionality being executed.
-4.4. CreateVerificationExcel()
-Creates and saves an Excel file for logging execution results.
-4.5. CreateDocument()
-Generates a Word report with execution details and screenshots.
-4.6. ProcessDependencyReference()
-Handles dependencies by fetching required data from previous executions.
+### Key Functions Explained
+
+#### GetRecordset()
+- Fetches records from the **Excel Controller** based on filtering criteria (`Execute (Y/N)`).  
+
+#### ProcessRecords()
+- Iterates through the recordset and executes functionalities.  
+
+#### ExecuteAction()
+- Calls the specific function corresponding to the **Functionality** being executed.  
+
+#### CreateVerificationExcel()
+- Creates and saves an **Excel file** for logging execution results.  
+
+#### CreateDocument()
+- Generates a **Word report** with execution details and screenshots.  
+
+#### ProcessDependencyReference()
+- Handles dependencies by fetching required data from previous executions.  
+
 
 ## Naming Conventions
 
