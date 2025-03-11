@@ -1,7 +1,4 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>Home</h1>
-<p>Welcome to the UFT One Test Automation Framework wiki! This documentation provides comprehensive guidance on using our test automation framework developed for insurance applications.</p>
+Welcome to the UFT One Test Automation Framework wiki! This documentation provides comprehensive guidance on using our test automation framework developed for insurance applications
 <h2>About This Framework</h2>
 <p>This framework was designed to automate testing for insurance applications, initially tailored for the CLS application but extensible to other applications. It follows a hybrid approach combining data-driven and keyword-driven methodologies to maximize reusability and maintainability.</p>
 
@@ -1732,7 +1729,7 @@ When identifying objects, you can use various properties:
 
 ```
 
-### how to Take screenshots. Example Below
+## how to Take screenshots. Example Below
 ' Capture a screenshot after submitting the proposal
   report.StatusWithScreenShot "info", "Submit proposal" 
 report.StatusWithScreenShot "pass", "Submit proposal"
@@ -1740,6 +1737,109 @@ report.StatusWithScreenShot "fail", "Submit proposal"
 
  ' Add the submit proposal action to the Word document with a screenshot
  word.AddSectionWithScreenShot "Submit Proposal"
+
+## how to work with verification functions
+cls.Verify_CLS_Data objecttype,  clsfieldname&"=="&expecteddata, "==",objectproperty
+
+Example
+cls.Verify_CLS_Data WebEdit,  "Basic Plan==PCWE", "==",Vlaue
+
+Function Verify_CLS_Data(objectType,fldname_or_fldNameAndData, Operator, sPropertiesList)
+        owebUISupport.VerifyElementValue objectType, sPropertiesList, fldname_or_fldNameAndData, Operator
+End Function
+'***************************************************************
+    ' Function Name: verifyElementValue
+    ' Purpose: Verifies if the value of a specified web element matches the expected value.
+    '          The expected value can be provided directly or retrieved from test data.
+    '          The function supports various types of web elements (e.g., WebEdit, WebElement, WebCheckBox, WebList).
+    '
+    ' Parameters:
+    ' - elementType: The type of the web element (e.g., "WebEdit", "WebElement", "WebCheckBox", "WebList").
+    ' - sPropertiesList: A string containing the list of properties used to locate the element.
+    ' - fldname_or_fldNameAndData: The field name or a string containing the expected value (e.g., "FieldName==ExpectedValue").
+    ' - operator: The comparison operator to use for verifying the expected and actual values (e.g., "==", ">", "<").
+    '
+    ' Returns:
+    ' - None. The function reports the comparison result (pass/fail) through the Reporter.
+    '
+    ' Example Usage:
+    ' verifyElementValue("WebEdit", "id:=username", "username==john_doe", "==")
+    '***************************************************************
+    Function verifyElementValue(elementType,sPropertiesList,fldname_or_fldNameAndData, operator)
+        ' If the provided 'fieldname_or_expData' contains '==', extract the expected data from it; otherwise, retrieve the expected data using the 'GetTestData' function.
+        If InStr(fldname_or_fldNameAndData, "==") > 0 Then
+            sExpected = Split(fldname_or_fldNameAndData, "==")(1)
+            fieldName = Split(fldname_or_fldNameAndData, "==")(0)
+        Else
+            fieldName = fldname_or_fldNameAndData
+            sExpected = data.GetDataByField(fieldName)
+        End If
+        ' Verify if the expected data is not empty.
+        If sExpected <> vbNullString Then
+            ' Determine the micclass of the web object and obtain its actual value accordingly.
+            err.clear
+            On Error Resume Next
+            Set oElement = FindObject(elementType, sPropertiesList)
+            If err.number <> 0 Then
+                errSoure = "Descriptive Programming Syntax error"
+                errdescription = "Check the Syntax :-." & sPropertiesList & ". Please verify that you've written it as Property:=Value or Property==Value"
+                Call report.CustomError("",errSoure,errdescription)
+                On Error GoTo 0
+                Exit Function
+            End If
+            On Error GoTo 0
+            ' Check if the element exists and is visible
+            Reporter.Filter = rfDisableAll
+            If oElement.Exist(5) Then
+                Reporter.Filter = rfDisableAll
+           
+                    ' Set value based on element type
+                    Select Case elementType
+                        Case "WebEdit"
+                        oElement.highlight
+                        sActual = oElement.getRoProperty("value")
+                        Case "WebElement"
+                         oElement.highlight
+                        sActual = oElement.getRoProperty("innertext")
+                        Case "WebCheckBox"
+                         oElement.highlight
+                        sActual = oElement.getRoProperty("value")
+                        Case "WebList"
+                         oElement.highlight
+                        sActual = oElement.getRoProperty("selection")
+                        ' Add more cases for other element types if needed
+                        Case Else
+                        ' Handle unsupported element type
+                        errSoure = "Unsupported Object Type "
+                        errdescription = "Unsupported Object Class:- " & elementType & " . Pls check ObjectType"
+                        Call report.CustomError("",errSoure,errdescription,true)
+                    End Select
+                    ' Initialize an instance of the 'verifydata' class to perform the comparison and report the result.
+                    Dim oclsverifydata
+                    Set oclsverifydata = New AssertManager
+                    ' Perform the comparison between the actual and expected values using the specified operator.
+                    ENVIRONMENT("CLS_ACTUAL_DATA")=sActual                   
+                    compres = oclsverifydata.PerformComparison(sActual, sExpected, operator)
+                    ' If the field name is not provided, set it to the expected value.
+                    If fieldName = vbNullString Then
+                        fieldName = sExpected
+                    End If
+                    ' Report the checkpoint result.
+                    Reporter.Filter = rfEnableAll
+                    oclsverifydata.ReportCheckpoint fieldName, operator, sExpected, sActual, compres
+                    ' Clean up by releasing the object reference.
+                    Set oclsverifydata = Nothing 
+                   ' Add to the global dictionary                  
+            Else
+                ' Report if the element is not identified
+                errSoure = "Object Identification"
+                errdescription = "Object: " & Chr(34) & fieldName & Chr(34) & " is not identified with the properties " & Chr(34) & sPropertiesList & Chr(34)
+                Call report.CustomError("",errSoure,errdescription,true)
+            End If
+        End If
+    End Function
+End Class
+
 
 ## Support
 
