@@ -1729,7 +1729,7 @@ When identifying objects, you can use various properties:
 
 ```
 
-## how to Take screenshots. Example Below
+## How to Take screenshots. Example Below
 ' Capture a screenshot after submitting the proposal
   report.StatusWithScreenShot "info", "Submit proposal" 
 report.StatusWithScreenShot "pass", "Submit proposal"
@@ -1738,7 +1738,8 @@ report.StatusWithScreenShot "fail", "Submit proposal"
  ' Add the submit proposal action to the Word document with a screenshot
  word.AddSectionWithScreenShot "Submit Proposal"
 
-## how to work with verification functions
+## How to work with verification functions
+```
 cls.Verify_CLS_Data objecttype,  clsfieldname&"=="&expecteddata, "==",objectproperty
 
 Example
@@ -1839,7 +1840,7 @@ End Function
         End If
     End Function
 End Class
-
+```
 
 ## Support
 
