@@ -1496,6 +1496,7 @@ Sub ExecuteAction(functionality, On_failure)
     End If
 End Sub
 
+## Run Specific part by reading data from excel.Dubug and Dry Run purpose only
 
 'ENVIRONMENT("TC_ID")="TC001"
 'excelpath="C:\Users\80012665\Documents\eTiqa_Test_Automation\Test_Data\CLS\Controller.xlsx"
@@ -1503,78 +1504,233 @@ End Sub
 'query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
 'set rsUWSheet=data.GetExcelFileAsDisconnectedRecordSet(excelpath,query)
 'data.SetRecordset(rsUWSheet)
-''  Set rs = data.FilterData("SCREEN_NAME='Proposal Information' AND TAB_NAME = 'Basic Info1'")
-''msgbox  rs.Fields("Action").Value
-'data.GetDataByFilter_WithoutColumn("SCREEN_NAME='Proposal Information' AND TAB_NAME = 'Basic Info1' AND CLS_FIELD_NAME='Agent'")
-'
-'
-'ENVIRONMENT("TC_ID")="TC001"
-'excelpath="C:\Users\80012665\Documents\eTiqa_Test_Automation\Test_Data\CLS\Controller.xlsx"
-'sheetName="nEW$"
-'query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
-'set rsMappingSheet=data.GetExcelFileAsDisconnectedRecordSet(excelpath,query)
-'             
-'call data.Create_CLS_EASE_MappingDictionary(rsMappingSheet,"Ease Fields","TC001")
-'
-'MSGBOX DATA.getEaseData("Proposal Number")
 
-cls.GetPage.WebElement("html id==label_spn_product_flags","visible==true","index==0").Highlight
+cls.getPage.WebEdit().set data.getDataByfield("UserNase")
 
 ```
 
-# Troubleshooting
+## UFT Web Objects Guide
 
-## Common Issues and Solutions
+This guide provides examples of how to interact with various web objects in UFT (Unified Functional Testing) applications.
 
-### Object Not Recognized
 
-**Problem**: UFT One cannot find an object in the application.
+## WebEdit (Text Box)
 
-**Solution**:
-1. Check necessary add-ins are loaded
-2. Update the Test objects with the unique properties
-3. Check if the application has changed
-4. if nothing works, pls raise a request to tool's vendor
+### How to input data in a text box
+```
+cls.getpage.WebEdit("property=value").Set data.getdatabyfield("<testdatacolumnName>")
+```
 
-### Test Data Issues
+### How to clear text box
+```
+cls.getpage.WebEdit("property=value").Set ""
+```
 
-**Problem**: Test fails due to invalid or missing test data.
+### How to get text from text box
+```
+textValue = cls.getpage.WebEdit("property=value").GetROProperty("value")
+```
 
-**Solution**:
-1. Verify test data file existence and format
-2. Check for missing required fields
-3. Ensure data is appropriate for the test scenario
+## Link
 
-### Synchronization Issues
+### How to click a link
+```
+cls.getpage.Link("property=value").Click
+```
 
-**Problem**: Test fails because it proceeds before the application is ready.
+### How to get link text
+```
+linkText = cls.getpage.Link("property=value").GetROProperty("text")
+```
 
-**Solution**:
-1. Add appropriate wait statements
-2. Use synchronization functions in the common library
-3. Check application performance issues
+### How to check if link exists
+```
+linkExists = cls.getpage.Link("property=value").Exist(0)
+```
 
-## Reporting Issues
+## WebButton
 
-If you encounter issues:
+### How to click a button
+```
+cls.getpage.WebButton("property=value").Click
+```
 
-1. Check error logs in the `Test_Reports` folder
-2. Review screenshots captured during failure
-3. Consult the framework support team
+### How to check if button is enabled
+```
+isEnabled = cls.getpage.WebButton("property=value").GetROProperty("disabled") = 0
+```
 
----
+### How to get button text
+```
+buttonText = cls.getpage.WebButton("property=value").GetROProperty("innertext")
+```
 
-# FAQ
+## WebCheckBox
 
-## General Questions
+### How to check/uncheck a checkbox
+```
+' To check
+cls.getpage.WebCheckBox("property=value").Set "ON"
 
-**Q: Can I use this framework for non-insurance applications?**
+' To uncheck
+cls.getpage.WebCheckBox("property=value").Set "OFF"
+```
 
-A: Yes, while initially designed for insurance applications, the framework is flexible enough to be used for any application that can be automated with UFT One.
+### How to get checkbox state
+```
+isChecked = cls.getpage.WebCheckBox("property=value").GetROProperty("checked")
+```
 
-**Q: How do I add a new application to the framework?**
+## WebRadioGroup
 
-A: Create application-specific folders in Object_Repositories, Function_Libraries, and Test_Data, then develop reusable functions and object repositories for the new application.
+### How to select a radio button
+```
+cls.getpage.WebRadioGroup("property=value").Select data.getdatabyfield("<optionValue>")
+```
+
+### How to get selected radio option
+```
+selectedOption = cls.getpage.WebRadioGroup("property=value").GetROProperty("selected")
+```
+
+## WebList (Dropdown)
+
+### How to select from dropdown by value
+```
+cls.getpage.WebList("property=value").Select data.getdatabyfield("<dropdownValue>")
+```
+
+### How to select from dropdown by index
+```
+cls.getpage.WebList("property=value").Select 2  ' Selects the 2nd item
+```
+
+### How to get selected item
+```
+selectedItem = cls.getpage.WebList("property=value").GetROProperty("selection")
+```
+
+### How to get all items in the list
+```
+allItems = cls.getpage.WebList("property=value").GetROProperty("all items")
+```
+
+## WebElement
+
+### How to click a generic web element
+```
+cls.getpage.WebElement("property=value").Click
+```
+
+### How to check if element exists
+```
+elementExists = cls.getpage.WebElement("property=value").Exist(5)  ' Wait up to 5 seconds
+```
+
+### How to get element text
+```
+elementText = cls.getpage.WebElement("property=value").GetROProperty("innertext")
+```
+
+## WebTable
+
+### How to get cell value
+```
+cellValue = cls.getpage.WebTable("property=value").GetCellData(2, 3)  ' Row 2, Column 3
+```
+
+### How to get row count
+```
+rowCount = cls.getpage.WebTable("property=value").GetROProperty("rows")
+```
+
+### How to click a cell
+```
+cls.getpage.WebTable("property=value").ChildItem(2, 3, "Link", 0).Click  ' Click a link in Row 2, Column 3
+```
+
+### How to enter text in a cell
+```
+cls.getpage.WebTable("property=value").ChildItem(2, 3, "WebEdit", 0).Set "New Value"
+```
+
+
+
+## Browser
+
+### How to navigate to a URL
+```
+Browser("property=value").Navigate "https://example.com"
+```
+
+### How to refresh page
+```
+Browser("property=value").Refresh
+```
+
+### How to get current URL
+```
+currentURL = Browser("property=value").GetROProperty("url")
+```
+
+## Image
+
+### How to click an image
+```
+cls.getpage.Image("property=value").Click
+```
+
+### How to check if image exists
+```
+imageExists = cls.getpage.Image("property=value").Exist(0)
+```
+
+## Dialog
+
+### How to handle alerts and dialogs
+```
+' Click OK or cancel on a dialog
+cls.Click_OK_Button_In_Dialog()
+
+cls.Click_Cancel_Button_In_Dialog
+
+' Click OK or cancel on a dialog optionally
+cls.Click_OK_Button_In_Dialog_if_Exists()
+cls.Click_Cancel_Button_In_Dialog_if_Exists
+
+' Get dialog text
+dialogText = cls.getpopuptext()
+
+' how to check dialog exist
+
+cls.hasdialog()
+
+
+## Mouse clicks
+how to click buttons/Links/Images etc if normal uft one click does not wokr or step is passed but click does not perform
+```
+' Set the replay type to mouse
+    setting.webpackage("ReplayType") = 2
+ cls.GetPage.WebElement("html id==label_Decisions").Click
+Set the replay type to browser event
+ setting.webpackage("ReplayType") =1
+
+```
+
+
+## Common Property Identifiers
+
+When identifying objects, you can use various properties:
+
+- `name`: The name attribute of the HTML element
+- `id`: The id attribute
+- `innertext`: The visible text of the element
+- `html tag`: The HTML tag (like "INPUT", "DIV", "A")
+- `class`: The CSS class
+- `index`: The index of the element when multiple matches exist
+- `xpath`: XPath expression to locate the element
+
+```
 
 
 ## Support
