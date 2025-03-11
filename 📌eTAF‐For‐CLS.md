@@ -151,44 +151,55 @@ Test scripts are the entry point for test execution. They coordinate the use of 
 
 ## Script Structure
 
-```vbscript
-' Test Script: CreateNewPolicy.vbs
-Option Explicit
+Driver Script Structure
+1. Overview
 
-' Load function libraries
-LoadFunctionLibrary "..\\Function_Libraries\\Generic\\CommonFunctions.vbs"
-LoadFunctionLibrary "..\\Function_Libraries\\App_Specific\\PolicyFunctions.vbs"
+The driver script is responsible for:
 
-' Load object repositories
-LoadObjectRepository "..\\Object_Repositories\\PolicyCreation.tsr"
+ * Defining the possible test execution flows.
+ * Setting up test data mappings.
+Establishing database connections to fetch execution records.
+Iterating through test cases and executing corresponding functionalities.
+Handling dependencies and failure scenarios.
+Generating reports (Excel & Word documents).
 
-' Initialize reporting
-InitializeReport "Create New Policy Test"
+Below is the flowchart representation of how the Driver Script operates:
 
-' Error handling
-On Error Resume Next
-
-' Load test data
-Dim testData
-Set testData = LoadTestData("..\\Test_Data\\App_Specific\\PolicyData.xlsx", "NewPolicy")
-
-' Execute test
-PolicyFunctions.Login testData("Username"), testData("Password")
-PolicyFunctions.NavigateToPolicyCreation
-PolicyFunctions.CreateNewPolicy testData
-PolicyFunctions.VerifyPolicyCreated testData("PolicyNumber")
-PolicyFunctions.Logout
-
-' Check for errors and report
-If Err.Number <> 0 Then
-    ReportFailure "Test failed with error: " & Err.Description
-Else
-    ReportSuccess "Test completed successfully"
-End If
-
-' End test
-EndTest
+```mermaid
+graph TD
+    A[Start] --> B[Initialize Flow Dictionary]
+    B --> C[Initialize Test Data Sheets]
+    C --> D[Set File Paths for Test Data & Reports]
+    D --> E[Open Database Connection]
+    E --> F[Get Execution Records from Controller Excel]
+    F --> G{Records Found?}
+    G -- Yes --> H[Loop Through Records]
+    H --> I[Extract Functionality & Dependencies]
+    I --> J[Setup Report Folder Structure]
+    J --> K[Process Dependency References]
+    K --> L[Execute Functionality]
+    L --> M{Execution Failed?}
+    M -- Yes --> N[Handle Failure Scenario]
+    M -- No --> O[Generate Verification Excel]
+    O --> P[Generate Word Report]
+    P --> Q[Move to Next Record]
+    Q --> H
+    G -- No --> R[Close Database Connection]
+    R --> S[End]
 ```
+4. Key Functions Explained
+4.1. GetRecordset()
+Fetches records from the Excel Controller based on filtering criteria (Execute (Y/N)).
+4.2. ProcessRecords()
+Iterates through the recordset and executes functionalities.
+4.3. ExecuteAction()
+Calls the specific function corresponding to the Functionality being executed.
+4.4. CreateVerificationExcel()
+Creates and saves an Excel file for logging execution results.
+4.5. CreateDocument()
+Generates a Word report with execution details and screenshots.
+4.6. ProcessDependencyReference()
+Handles dependencies by fetching required data from previous executions.
 
 ## Naming Conventions
 
