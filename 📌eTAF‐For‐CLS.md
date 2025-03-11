@@ -13,41 +13,6 @@ The **eTiQa Test Automation Framework** is designed specifically for automating 
 
 # Framework Overview
 
-## Architecture
-
-Our UFT One Test Automation Framework follows a modular architecture that separates test scripts, test data, function libraries, and object repositories. This separation enables better maintainability and reusability of components.
-
-```mermaid
-graph TD
-    A[Test Controller] --> B[Test Scripts]
-    B --> C[Function Libraries]
-    B --> D[Test Data]
-    C --> E[Object Repositories]
-    B --> F[Test Reports]
-    subgraph "Execution Flow"
-    A --> G[Batch Execution]
-    G --> H[CI/CT Integration]
-    end
-```
-
-## Key Features
-
-* **Modular Design**: Clear separation of test scripts, test data, and function libraries
-* **Reusable Components**: Functions organized by business functionality
-* **Flexible Data Management**: Support for both generic and application-specific test data
-* **Comprehensive Reporting**: Technical reports, business-friendly evidence, and verification details
-* **Batch Execution**: Capability to run multiple test cases in sequence
-* **CI/CT Integration**: Support for automated execution in CI/CT pipelines
-* **Error Handling**: Detailed error reporting with screenshots for troubleshooting
-
-## Design Principles
-
-1. **Separation of Concerns**: Keep test data, test logic, and object identification separate
-2. **Reusability**: Create modular functions that can be reused across test cases
-3. **Maintainability**: Minimize the impact of UI changes on test scripts
-4. **Readability**: Write clear, self-documenting code with proper naming conventions
-5. **Extensibility**: Design to accommodate new applications and features easily
-
 ---
 
 # Directory Structure
