@@ -112,9 +112,8 @@ Before using the framework, ensure you have:
 ## Setup Instructions
 
 1. **Clone Repository**: Get the framework from the source repository
-2. **Configure Environment**: Set up any necessary environment variables
-3. **Update Paths**: Modify file paths in scripts if needed
-4. **Review Test Data**: Understand the test data structure and samples
+2. **Update Paths**: Modify file paths in scripts if needed
+
 
 ## Your First Test Case
 
@@ -123,9 +122,8 @@ Follow these steps to create your first test case:
 1. Understand the business functionality to be automated
 2. Identify reusable components and functions
 3. Create necessary function libraries for the application
-4. Set up object repositories for the application's UI elements
-5. Prepare test data in the appropriate format
-6. Create the test script using existing function libraries
+4. Prepare test data in the appropriate format
+5. Create the test script using existing function libraries
 7. Add the test case to the controller file
 8. Execute and verify results
 
@@ -133,10 +131,8 @@ Follow these steps to create your first test case:
 graph TD
     A[Understand Business Requirements] --> B[Identify Reusable Components]
     B --> C[Create Function Libraries]
-    B --> D[Set Up Object Repositories]
     B --> E[Prepare Test Data]
     C --> F[Create Test Script]
-    D --> F
     E --> F
     F --> G[Add to Controller File]
     G --> H[Execute and Verify]
@@ -144,11 +140,11 @@ graph TD
 
 # Creating Test Scripts
 
-Test scripts are the entry point for test execution. They coordinate the use of function libraries, test data, and object repositories to implement specific test scenarios.
+Test scripts are the entry point for test execution. They coordinate the use of function libraries, test data to implement specific test scenarios.
 
 ## Best Practices
 
-1. **One script per business scenario**: Each test script should focus on a single business scenario
+1. **One script per business scenario/Product**: Each test script should focus on a single business scenario/Product
 2. **Minimal code in test scripts**: Use function libraries for implementation details
 3. **Clear naming convention**: Use descriptive names that reflect the business scenario
 4. **Error handling**: Implement proper error handling for graceful failures
