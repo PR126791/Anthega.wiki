@@ -8,6 +8,8 @@ This framework is designed to be tool-agnostic, meaning it can be implemented in
 
 The framework follows a modular architecture that separates test scripts, test data, function libraries, and object repositories. This ensures better maintainability and reusability.
 
+### 🚀 End-to-End Test Execution with 🔄 CI/CT Integration
+
 ```mermaid
 graph TD;
     A[🧑‍💻 User] -->|Selects Test Cases| B[📂 Test Controller];
@@ -31,7 +33,7 @@ graph TD;
         K -->|Uploads Logs & Evidence| H;
     end
 ```
-## 🔄 End to End Process Flow Diagram
+### 🔄 End to End Process Flow Diagram
 ```mermaid
 sequenceDiagram
     participant User
