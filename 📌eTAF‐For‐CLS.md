@@ -158,10 +158,10 @@ The driver script is responsible for:
 
  * Defining the possible test execution flows.
  * Setting up test data mappings.
-Establishing database connections to fetch execution records.
-Iterating through test cases and executing corresponding functionalities.
-Handling dependencies and failure scenarios.
-Generating reports (Excel & Word documents).
+ * Establishing database connections to fetch execution records.
+ * Iterating through test cases and executing corresponding functionalities.
+ * Handling dependencies and failure scenarios.
+ * Generating reports (Excel & Word documents).
 
 Below is the flowchart representation of how the Driver Script operates:
 
