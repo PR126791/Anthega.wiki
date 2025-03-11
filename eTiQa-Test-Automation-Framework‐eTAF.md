@@ -9,6 +9,30 @@ This framework is designed to be tool-agnostic, meaning it can be implemented in
 The framework follows a modular architecture that separates test scripts, test data, function libraries, and object repositories. This ensures better maintainability and reusability.
 
 ```mermaid
+graph TD;
+    A[🧑‍💻 User] -->|Selects Test Cases| B[📂 Test Controller];
+    B -->|Triggers Execution| C[🏗️ Framework];
+    
+    subgraph "Test Execution Process"
+        C -->|Loads Functions/Keywords| D[🛠️ Function/Keyword Libraries];
+        C -->|Fetches Test Data| E[📊 Test Data];
+        C -->|Executes Test Steps| F[🖥️ Test Tool -UFT One, Katalon, etc.];
+        F -->|Interacts with Application| G[🎯 Application Under Test];
+        F -->|Captures Results & Screenshots| H[📑 Test Reports];
+    end
+
+    H -->|Provides Execution Summary| I[🧑‍💻 User];
+    C -->|Batch Execution| J[🔄 CI/CT Pipeline];
+    J -->|Triggers Automated Execution| C;
+    H -->|Publishes Reports| K[📡 CI/CT Dashboards];
+
+    subgraph "CI/CT Integration"
+        J -->|Runs Tests in Pipelines| C;
+        K -->|Uploads Logs & Evidence| H;
+    end
+```
+## 🔄 End to End Process Flow Diagram
+```mermaid
 sequenceDiagram
     participant User
     participant Framework
@@ -27,6 +51,7 @@ sequenceDiagram
     CI/CT_Pipeline->>Framework: Trigger Execution via Pipeline
     Framework->>Test_Tool: Execute Tests in Batch Mode
     Reports->>CI/CT_Pipeline: Publish Execution Reports
+
 ```
 
 ### 🔄 Execution Flow
@@ -99,6 +124,54 @@ sequenceDiagram
  🏗️ Framework → 📑 Reports: Publishes Execution Reports
  - Uploads test reports to CI/CT dashboards.
  - Provides logs, screenshots, and execution history.
+
+## 🏗️ **Framework Components**  
+
+### 📜 **Test_Scripts**  
+- Contains **test scripts** organized by **application**  
+- Each script represents a **specific test case** or **business scenario**  
+- Leverages **function libraries** for implementation details  
+
+---
+
+### 📊 **Test_Data**  
+Stores all **test data files**, including:  
+✅ **📑 Controller files** for batch execution  
+✅ **🔄 Generic test data** usable across applications  
+✅ **🗂️ Application-specific test data**  
+
+---
+
+### 📑 **Test_Reports**  
+Houses different types of **reports** generated after execution:  
+✅ **📜 UFT One technical reports** for QA engineers  
+✅ **📝 Word documents** as formal test evidence  
+✅ **📊 Excel reports** with verification details  
+✅ **📖 Logs** with detailed step-level information  
+
+---
+
+### 🔧 **Function_Libraries/Keyword Libraries**  
+Contains **reusable functions/methods** organized into:  
+✅ **♻️ Generic libraries** with common utilities  
+✅ **🏢 Application-specific libraries** with business functions  
+
+---
+
+### 🎭 **Object_Repositories**  
+- Stores **application-specific object repositories** for UI element recognition  
+
+---
+
+### ⚙️ **Batch_Files**  
+Contains **configuration files** for:  
+✅ **🔀 Batch execution** of test scripts  
+✅ **⚡ CI/CT integration settings**  
+
+---
+
+✨ **Designed for Reusability, Maintainability & Continuous Testing!**  
+
 
 ## ✨ **Key Features**  
 
