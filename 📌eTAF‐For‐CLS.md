@@ -330,43 +330,787 @@ Function libraries contain reusable code organized by business functionality. Ea
 ## Sample Function Library
 
 ```vbscript
-' Function Library: PolicyFunctions.vbs
-Class PolicyFunctions
+' Create an instance of the class
+'Dim UW
+Set UW=Nothing
+Set UW=New UnderWriting
+Set ST=New StatusTrack
+'*********************************************
+' Class Name : UnderWriting
+' Purpose    : Manages the navigation and operations related to the "Underwriting" section in the application
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author        | Comments                             |
+'   |---------|------------|---------------|--------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna       | Initial creation of the UnderWriting class |
+'********************END*************************
+Class UnderWriting
 
-    ' Login to the application
-    Public Function Login(username, password)
-        ' Implementation details
-        ' ...
+'*********************************************
+' Function Name : Process_UW
+' Purpose       : Sequentially calls all tab handling functions to process a proposal UW
+' Parameters    : 
+'   - proposalNo : The proposal number to process (String)
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+public default Function Process_UW()
+    ' Call the function to navigate to the "NB Underwriting" list and search screen
+    Call Navigate_To_UW_listAndSearch_Screen()
+     
+    ' Call the function to select the specified proposal number
+    Call Select_ProposalNo(data.GetDataByField("Proposal No"))
+
+    ' Call the function to handle the "Decisions" tab
+    Call Handle_Decisions_Tab()
+
+    ' Call the function to handle the "Products" tab
+    Call Handle_Products_Tab()
+
+    ' Call the function to handle the "Products Exclusions" tab
+    Call Handle_ProductsExclusions_Tab()
+
+    ' Call the function to handle the "Medical Exams" tab
+    Call Handle_MedicalExams_Tab()
+
+    ' Call the function to handle the "Extra Mortality" tab
+    Call Handle_ExtraMortality_Tab()
+
+    ' Call the function to handle the "Warnings and Remarks" tab
+    Call Handle_Warnings_Tab()
+
+    ' Call the function to handle the "Workbench" tab
+    Call Handle_WorkBench_Tab()
+
+    ' Call the function to handle the "LIAM Details" tab
+    Call Handle_LiamDetails_Tab()
+
+    ' Call the function to handle the "Questionnaire" tab
+    Call Handle_Questionnaire_Tab()
+
+    ' Set the replay type in the web package
+    setting.webpackage("ReplayType") = 1
+
+    ' Add a new record in the "Extra Mortality" tab
+    Call Add_New_Record_In_ExtraMortality_Tab()
+
+    ' Populate information in the "Medical and Documents" tab
+    Call Populate_Info_In_MedicalDocs_Tab()
+
+    ' Populate information in the "Decisions" tab
+    Call Populate_Info_In_Decesion_Tab()
+
+    ' Click the footer link to submit
+    cls.Click_FooterLink "Submit"
+
+    ' Handle any dialog box that appears after submission
+    If cls.HasDialog Then
+        cls.Click_OK_Button_In_Dialog
+    End If
+
+    ' Wait for the "Processing request" element to disappear
+    cls.GetPage.WebElement("innertext==.*Processing request.*").WaitProperty "visible", "False"
+
+    ' Handle  dialog box indicating successful completion
+    If cls.HasDialog Then
+         'Get Popup Text
+        popuptext = cls.GetPopUpText
+        If InStr(popuptext, "Operation Successfully Completed") > 0 Then
+            report.StatusWithScreenShot "Pass", "Completed UW"
+            word.AddSectionWithScreenShot "Completed UW"
+            cls.Click_OK_Button_In_Dialog
+        End If
+    End If
+
+    ' Wait for 5 seconds before saving the document
+    Wait 5
+    word.SaveDocument
+End Function
+
+       '*********************************************
+    ' Function Name : Navigate_To_UW_listAndSearch_Screen
+    ' Purpose       : Navigates to the "NB Underwriting" work area
+    ' Parameters    : None
+    ' Returns       : None
+    ' Author Information:
+    '   - Author          : Krishna
+    '   - Created On      : 01-Mar-2025
+    '   - Last Modified By: Krishna
+    '   - Last Modified On: 01-Mar-2025
+    ' Change Log    :
+    '   | Version | Date       | Author    | Comments                             |
+    '   |---------|------------|-----------|-------------------------------------|
+    '   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+    '********************END*************************
+	Function Navigate_To_UW_listAndSearch_Screen()
+       
+        ' Navigate to the work area
+        cls.NavigateToWorkArea "Common;UnderWriting;NB Underwriting"
+
+        ' Capture a screenshot of the navigation action
+        report.StatusWithScreenShot "info", "Navigate to NB Underwriting Screen"
+
+        ' Wait for 2 seconds
+        Wait 2
+    End Function
+        '*********************************************
+    ' Function Name : Select_ProposalNo
+    ' Purpose       : Selects a proposal number and performs related actions
+    ' Parameters    : 
+    '   - proposalNo : The proposal number to search for (String)
+    ' Returns       : None
+    ' Author Information:
+    '   - Author          : Krishna
+    '   - Created On      : 01-Mar-2025
+    '   - Last Modified By: Krishna
+    '   - Last Modified On: 01-Mar-2025
+    ' Change Log    :
+    '   | Version | Date       | Author    | Comments                             |
+    '   |---------|------------|-----------|-------------------------------------|
+    '   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+    '********************END*************************
+    Function Select_ProposalNo(proposalNo)
+        ' Enter the proposal number in the search field
+        cls.GetPage.WebEdit("html id==strPropNbr").Set proposalNo
+
+        ' Click the "Search" button
+        cls.GetPage.Link("name==Search").Click
+
+        ' Wait for the search results to load
+        Wait 3
+
+        ' Create a description object for the proposal checkbox
+        Set odes = Description.Create
+        odes.Add "micclass", "WebCheckBox"
+        odes.Add "xpath", "//TABLE[@id='results']/TBODY[1]/TR[2]//Input[1]"
+
+        ' Retrieve and select the first proposal checkbox
+        Set oProposalNo = cls.GetPage().WebTable("html id==results").ChildObjects(odes)
+        oProposalNo(0).Click
+
+        ' Capture a screenshot after selecting the proposal
+        report.StatusWithScreenShot "info", "Search proposal"
+
+        ' Create a description object for the proposal link
+        Set odes = Description.Create
+        odes.Add "micclass", "Link"
+        odes.Add "xpath", "//DIV[@id='div_UnderWritingSelect']/A[1]"
+
+        ' Add the search proposal action to the Word document with a screenshot
+        word.AddSectionWithScreenShot "Search Proposal"
+
+        ' Retrieve and click the first link in the proposal document
+        Set oSelect = cls.GetPage().WebTable("name==Documents").ChildObjects(odes)
+        oSelect(0).Click
+
+        ' Capture a screenshot after submitting the proposal
+        report.StatusWithScreenShot "info", "Submit proposal"
+
+        ' Add the submit proposal action to the Word document with a screenshot
+        word.AddSectionWithScreenShot "Submit Proposal"
+
+        ' Handle any dialog boxes if they appear
+        If cls.HasDialog Then
+            popuptext = cls.GetPopUpText
+            If InStr(popuptext, "Other User is working on the proposal") > 0 Then
+                cls.Click_OK_Button_In_Dialog
+            End If
+        End If
+    End Function
+       
+    '*********************************************
+' Function Name : Handle_Decisions_Tab
+' Purpose       : Handles the "Decisions" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_Decisions_Tab()
+    ' Set the replay type in the web package
+    setting.webpackage("ReplayType") = 2
+
+    ' Highlight the "Decisions" tab element
+    cls.GetPage.WebElement("html id==label_Decisions").Highlight
+
+    ' Click on the "Decisions" tab to open it
+    cls.GetPage.WebElement("html id==label_Decisions").Click
+
+    ' Capture a screenshot after opening the "Decisions" tab
+    report.StatusWithScreenShot "info", "Decision Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Decision Tab"
+End Function
+
+
+    '*********************************************
+' Function Name : Handle_Products_Tab
+' Purpose       : Handles the "Products" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_Products_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "Products" tab element
+    cls.GetPage.WebElement("html id==label_Products").Highlight
+
+    ' Click on the "Products" tab to open it
+    cls.GetPage.WebElement("html id==label_Products").Click
+
+    ' Capture a screenshot after opening the "Products" tab
+    report.StatusWithScreenShot "info", "Products Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Products Tab"
+End Function
+
+
+    Function Handle_ProductDetails_RiderDetails_Tab()
+        ' Implementation of Handle_ProductDetails_RiderDetails_Tab logic
     End Function
 
-    ' Navigate to Policy Creation
-    Public Function NavigateToPolicyCreation()
-        ' Implementation details
-        ' ...
-    End Function
+    '*********************************************
+' Function Name : Handle_ProductsExclusions_Tab
+' Purpose       : Handles the "Exclusions" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_ProductsExclusions_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
 
-    ' Create a new policy with the provided data
-    Public Function CreateNewPolicy(policyData)
-        ' Implementation details for policy creation
-        ' ...
-    End Function
+    ' Highlight the "Exclusions" tab element
+    cls.GetPage.WebElement("html id==label_Exclusions").Highlight
 
-    ' Verify that a policy was created successfully
-    Public Function VerifyPolicyCreated(policyNumber)
-        ' Verification logic
-        ' ...
-    End Function
+    ' Click on the "Exclusions" tab to open it
+    cls.GetPage.WebElement("html id==label_Exclusions").Click
 
-    ' Log out from the application
-    Public Function Logout()
-        ' Implementation details
-        ' ...
-    End Function
+    ' Capture a screenshot after opening the "Exclusions" tab
+    report.StatusWithScreenShot "info", "Exclusions Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Exclusions Tab"
+End Function
+
+
+    '*********************************************
+' Function Name : Handle_MedicalExams_Tab
+' Purpose       : Handles the "Medical and Documents" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_MedicalExams_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "Medical and Documents" tab element
+    cls.GetPage.WebElement("html id==label_MedicalandDocs").Highlight
+
+    ' Click on the "Medical and Documents" tab to open it
+    cls.GetPage.WebElement("html id==label_MedicalandDocs").Click
+
+    ' Capture a screenshot after opening the "Medical and Documents" tab
+    report.StatusWithScreenShot "info", "Medical and Documents Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Medical and Documents Tab"
+End Function
+
+
+    '*********************************************
+' Function Name : Handle_ExtraMortality_Tab
+' Purpose       : Handles the "Extra Mortality" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_ExtraMortality_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "Extra Mortality" tab element
+    cls.GetPage.WebElement("html id==label_ExtraMortality").Highlight
+
+    ' Click on the "Extra Mortality" tab to open it
+    cls.GetPage.WebElement("html id==label_ExtraMortality").Click
+
+    ' Wait for additional processing to complete after opening the tab
+    Wait 20
+End Function
+
+
+    '*********************************************
+' Function Name : Handle_Warnings_Tab
+' Purpose       : Handles the "Warnings and Remarks" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_Warnings_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "Warnings and Remarks" tab element
+    cls.GetPage.WebElement("html id==label_WarningsandRemarks").Highlight
+
+    ' Click on the "Warnings and Remarks" tab to open it
+    cls.GetPage.WebElement("html id==label_WarningsandRemarks").Click
+
+    ' Capture a screenshot after opening the "Warnings and Remarks" tab
+    report.StatusWithScreenShot "info", "Warnings and Remarks Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Warnings and Remarks Tab"
+
+    ' Wait for 5 seconds to ensure all actions are completed
+    Wait 5
+End Function
+
+
+    '*********************************************
+' Function Name : Handle_WorkBench_Tab
+' Purpose       : Handles the "Workbench" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_WorkBench_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "Workbench" tab element
+    cls.GetPage.WebElement("html id==label_Workbench").Highlight
+
+    ' Click on the "Workbench" tab to open it
+    cls.GetPage.WebElement("html id==label_Workbench").Click
+
+    ' Capture a screenshot after opening the "Workbench" tab
+    report.StatusWithScreenShot "info", "Workbench Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Workbench Tab"
+
+    ' Set the replay type in the web package
+    setting.webpackage("ReplayType") = 1
+End Function
+
+
+    '*********************************************
+' Function Name : Handle_LiamDetails_Tab
+' Purpose       : Handles the "LIAM Details" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_LiamDetails_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "LIAM Details" link
+    cls.GetPage.Link("name==LIAM Details").Highlight
+
+    ' Click on the "LIAM Details" link to open it
+    cls.GetPage.Link("name==LIAM Details").Click
+
+    ' Highlight the "Cancel" button in the tab
+    cls.GetPage.Link("name==Cancel").Highlight
+
+    ' Capture a screenshot after opening the "LIAM Details" tab
+    report.StatusWithScreenShot "info", "Liam Details Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Liam Details Tab"
+
+    ' Click on the "Cancel" button to exit the tab
+    cls.GetPage.Link("name==Cancel").Click
+End Function
+
+    '*********************************************
+' Function Name : Handle_Questionnaire_Tab
+' Purpose       : Handles the "Questionnaire" tab by navigating to it and performing relevant actions
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Handle_Questionnaire_Tab()
+    ' Highlight the "Questionnaire" link
+    cls.GetPage.Link("name==Questionnaire", "visible==True").Highlight
+
+    ' Click on the "Questionnaire" link to open it
+    cls.GetPage.Link("name==Questionnaire", "visible==True").Click
+
+    ' Highlight the "Client Type" dropdown in the tab
+    cls.GetPage.WebList("html id==strClientType").Highlight
+
+    ' Select the "Client Type" from the dropdown using the provided data
+    cls.GetPage.WebList("html id==strClientType").Select data.GetDataByField("Client Type")
+
+    ' Click on the "Search" button
+    cls.GetPage.Link("name==Search", "html tag==A").Click
+
+    ' Capture a screenshot after opening the "Questionnaire" tab
+    report.StatusWithScreenShot "info", "Questionnaire Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Questionnaire Tab"
+
+    ' Click on the "Cancel" button to exit the tab
+    cls.GetPage.Link("name==Cancel").Click
+End Function
+
+    
+    '*********************************************
+' Function Name : Add_New_Record_In_ExtraMortality_Tab
+' Purpose       : Adds a new record in the "Extra Mortality" tab by populating fields and submitting the form
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Add_New_Record_In_ExtraMortality_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "Extra Mortality" tab element
+    cls.GetPage.WebElement("html id==label_ExtraMortality").Highlight
+
+    ' Click on the "Extra Mortality" tab to open it
+    cls.GetPage.WebElement("html id==label_ExtraMortality").Click
+
+    ' Wait for the "Processing request" element to disappear
+    cls.GetPage.WebElement("innertext==.*Processing request.*").WaitProperty "visible", "False"
+
+    ' Highlight the "Add" button
+    cls.GetPage.WebButton("html id==bt_add_Mr").Highlight
+
+    ' Click on the "Add" button to add a new record
+    cls.GetPage.WebButton("html id==bt_add_Mr").Click
+
+    ' Select the product code from the dropdown
+    cls.GetPage.WebList("html id==ex_product_code").Select data.GetDataByField("Product Code")
+
+    ' Click the "Search" link in the table
+    cls.GetPage.WebTable("html id==tab_extra_mortality").Link("name==Search", "html tag==A").Click
+
+    ' Click on the "First Name" field (no action specified here)
+    cls.GetPage.WebEdit("name==STRFIRSTNAME").Click
+
+    ' Select "Maturity" from the dropdown
+    cls.GetPage.WebList("html id==nPerdInd1").Select data.GetDataByField("Maturity")
+
+    ' Select "Loading Code" and "Loading Reason" from their respective dropdowns
+    cls.GetPage.WebList("html id==nLoadingCd1").Select data.GetDataByField("Loading Code")
+    cls.GetPage.WebList("html id==Occup").Select data.GetDataByField("Loading Reason")
+
+    ' Wait for 1 second
+    Wait 1
+
+    ' Highlight and click the "Compute" button
+    cls.GetPage.WebButton("name==Compute", "index==1").Highlight
+    cls.GetPage.WebButton("name==Compute", "index==1").Click
+
+    ' Capture a screenshot after populating the new record
+    report.StatusWithScreenShot "info", "Populate New Record in ExtraMortality Tab"
+
+    ' Handle any dialog box that appears
+    If cls.HasDialog Then
+        cls.Click_OK_Button_In_Dialog
+    End If
+
+    ' Select "Premium Calculation" from the dropdown
+    cls.GetPage.WebList("html id==dPremCalculation").Select data.GetDataByField("Premium Calculation")
+
+    ' Set the "Premium Amount" field
+    cls.GetPage.WebEdit("html id==dPremium").Set data.GetDataByField("Premium Amount")
+
+    ' Click the "OK" button to save changes
+    cls.GetPage.Link("name==Ok", "html tag==A").Click
+
+    ' Capture a screenshot after adding the new record
+    report.StatusWithScreenShot "info", "Add New Record in ExtraMortality Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Add New Record in ExtraMortality Tab"
+
+    ' Highlight and select the "Delete Status" checkbox
+    cls.GetPage.WebCheckBox("html id==strExmDelStatus1").Highlight
+    cls.GetPage.WebCheckBox("html id==strExmDelStatus1").Click
+
+    ' Highlight and click the "Submit" link
+    cls.GetPage.Link("name:=Submit", "visible:=True").Highlight
+    cls.GetPage.Link("name:=Submit", "visible:=True").Click
+
+    ' Handle any popup dialog box
+    If cls.HasDialog Then
+        cls.Click_OK_Button_In_Dialog
+    End If
+End Function
+
+   
+    '*********************************************
+' Function Name : Populate_Info_In_MedicalDocs_Tab
+' Purpose       : Populates information in the "Medical and Documents" tab by selecting dropdown values
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Populate_Info_In_MedicalDocs_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight the "Medical and Documents" tab element
+    cls.GetPage.WebElement("html id==label_MedicalandDocs").Highlight
+
+    ' Click on the "Medical and Documents" tab to open it
+    cls.GetPage.WebElement("html id==label_MedicalandDocs").Click
+
+    ' Click again on the "Medical and Documents" tab (if necessary)
+    cls.GetPage.WebElement("html id==label_MedicalandDocs").Click
+
+    ' Select "Yes" from the "Pending Request" dropdown
+    cls.GetPage.WebList("html id==nIsPendReq").Select "Yes"
+
+    ' Select "No" from the "Pending Request" dropdown
+    cls.GetPage.WebList("html id==nIsPendReq").Select "No"
+
+    ' Capture a screenshot after populating the information
+    report.StatusWithScreenShot "info", "Populate Info in MedicalDocs Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Populate Info in MedicalDocs Tab"
+End Function
+
+     
+    '*********************************************
+' Function Name : Populate_Info_In_Decesion_Tab
+' Purpose       : Populates information in the "Decisions" tab by updating required fields
+' Parameters    : None
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+Function Populate_Info_In_Decesion_Tab()
+    ' Wait for 2 seconds to ensure the page is ready
+    Wait 2
+
+    ' Highlight and click the "Decisions" tab
+    With cls.GetPage
+        .WebElement("html id==label_Decisions").Highlight
+        .WebElement("html id==label_Decisions").Click
+    End With
+
+    ' Select "Underwriting Decision" from the dropdown using provided data
+    cls.GetPage.WebList("html id==nUwDecision").Select data.GetDataByField("UW Decesion")
+
+    ' Select "No" for "Facultative Reinsurance Code"
+    cls.GetPage.WebList("html id==nFacultReinCd").Select "No"
+
+    ' Set "New Remark" field to "500"
+    cls.GetPage.WebEdit("html id==strNewRemark").Set "500"
+
+    ' Set "Banca EPP Remark" field to "500"
+    cls.GetPage.WebEdit("html id==strBancaEPPRemark").Set "500"
+
+    ' Capture a screenshot after populating the information in the Decisions tab
+    report.StatusWithScreenShot "info", "Populate Info in Decisions Tab"
+
+    ' Add the action to the Word document with a screenshot
+    word.AddSectionWithScreenShot "Populate Info in Decisions Tab"
+End Function
 
 End Class
 
-' Create an instance of the class
-Set PolicyFunctions = New PolicyFunctions
+
+'*********************************************
+' Class Name : StatusTrack
+' Purpose    : Manages the navigation and operations related to the "Status Track" section in the application
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author        | Comments                             |
+'   |---------|------------|---------------|--------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna       | Initial creation of the StatusTrack class |
+'********************END*************************
+
+Class StatusTrack
+    '*********************************************
+    ' Function Name : UWStatusTrack
+    ' Purpose       : Navigates to the "Status Track" work area, performs search operations, and verifies the "Underwriting Status Track" functionality
+    ' Parameters    : None
+    ' Returns       : None
+    ' Author Information:
+    '   - Author          : Krishna
+    '   - Created On      : 01-Mar-2025
+    '   - Last Modified By: Krishna
+    '   - Last Modified On: 01-Mar-2025
+    ' Change Log    :
+    '   | Version | Date       | Author        | Comments                             |
+    '   |---------|------------|---------------|--------------------------------------|
+    '   | 1.0     | 01-Mar-25  | Krishna       | Initial creation of the function     |
+    ' Usage Example : 
+    '   Dim obj
+    '   Set obj = New StatusTrack
+    '   obj.UWStatusTrack
+    '********************END*************************
+
+    public Default Function UWStatusTrack()
+        ' Define the navigation path for the "Status Track" section
+        navigationpath = "Common;Status Track"
+
+        ' Navigate to the specified work area using the navigation path
+        cls.NavigateToWorkArea navigationpath
+
+        ' Select the proposal/policy from the dropdown using the provided data
+        cls.GetPage.WebList("html id==strPropPolSelect").Select data.GetDataByField("Select Proposal/Policy")
+
+        ' Click on the "Search Proposal" link
+        cls.GetPage.Link("html id==searchProposal").Click
+
+        ' Enter the proposal number in the text field
+        cls.GetPage.WebEdit("html id==strPropNbr").Set data.GetDataByField("Proposal No")
+
+        ' Click on the "Search" button to initiate the search
+        cls.GetPage.Link("name==Search").Click
+        wait 5
+        ' Capture a status screenshot for the search operation
+        report.StatusWithScreenShot "info", "search proposal"
+
+        ' Create a description object to identify the proposal link in the search results
+        Set odes = Description.Create
+        odes.Add "micclass", "Link"
+        odes.Add "xpath", "//TABLE[@id='results']/TBODY[1]/TR[2]/TD[1]/A[1]"
+
+        ' Retrieve the proposal link object and perform actions on it
+        Set oSelect = cls.GetPage().WebTable("html id==results").ChildObjects(odes)
+
+        ' Highlight the proposal link
+        oSelect(0).Highlight
+
+        ' Click on the proposal link to open its details
+        oSelect(0).Click
+
+        ' Click on the second "Search" button to confirm navigation
+        cls.GetPage.Link("name==Search", "index==1").Click
+
+        ' Capture a status screenshot for the underwriting status track operation
+        report.StatusWithScreenShot "info", "uw status track"
+    End Function
+End Class
+
 ```
 
 ## Function Library Organization
@@ -395,27 +1139,7 @@ The framework supports batch execution of test cases using controller files that
 2. Mark test cases to execute with "Y" in the Execute column
 3. Specify the relevant test data sheet for each test case
 
-## Running a Batch
 
-```vbscript
-' Batch Execution Script
-Option Explicit
-
-' Load controller
-Dim controller
-Set controller = LoadTestData("..\\Test_Data\\Controller.xlsx", "TestCases")
-
-' Iterate through test cases
-For Each testCase In controller.Rows
-    If testCase("Execute") = "Y" Then
-        ExecuteTestCase testCase("TestCaseID"), testCase("TestDataSheet")
-        UpdateControllerStatus testCase("TestCaseID"), GetTestStatus()
-    End If
-Next
-
-' Generate summary report
-GenerateSummaryReport
-```
 
 ## CI/CT Integration
 
@@ -466,91 +1190,337 @@ graph TD
 
 To help you understand how to use the framework effectively, we've included two example test cases:
 
-## Example 1: Creating a New Policy
-
-This example demonstrates how to create a new insurance policy using the framework.
+## Example 1: Creating a  script to deal with underwriting
 
 ### Test Data
 
-The test data for this example is located in `Test_Data\App_Specific\PolicyData.xlsx` and includes:
+The test data for this example is located in `Test_Data\CLS\Controller.xlsx` and includes:
 
-- Customer details
-- Policy type
-- Coverage options
-- Payment information
+- Controller
+- UW sheet to store data related to underwriting
 
 ### Test Script
 
 ```vbscript
-' Example Test Script: Policy_Creation.vbs
-Option Explicit
+' Declare variables
+Dim Flows, flowKey, flowArray, i
+Set Flows = CreateObject("Scripting.Dictionary")
+Set TestDataSheets = CreateObject("Scripting.Dictionary")
 
-' Load required libraries and repositories
-LoadFunctionLibrary "..\\Function_Libraries\\Generic\\CommonFunctions.vbs"
-LoadFunctionLibrary "..\\Function_Libraries\\App_Specific\\PolicyFunctions.vbs"
-LoadObjectRepository "..\\Object_Repositories\\PolicyCreation.tsr"
+' Define the  possible flows
+Flows.Add "flow1", Array("ProposalVerification", "Underwriting","Payment", "PolicyGeneration", "PolicyVerification")
+Flows.Add "flow2", Array("Payment", "PolicyGeneration", "PolicyVerification")
+Flows.Add "flow3", Array("Payment", "PolicyGeneration", "PolicyVerification", "Alterations")
+Flows.Add "flow4", Array("Minor Alterations","Major Alterations")
+Flows.Add "flow5", Array("ProposalVerification")
 
-' Initialize test
-InitializeTest "Create New Policy"
+' Define test data sheets for each functionality
+TestDataSheets.Add "ProposalVerification", "Proposal Verification"
+TestDataSheets.Add "Underwriting", "UW"
+TestDataSheets.Add "Payment", "RV"
+TestDataSheets.Add "PolicyGenerator", "GeneratePolicy"
+TestDataSheets.Add "PolicyVerification", "TestDataSheet5"
+TestDataSheets.Add "Minor Alterations", "Minor Alterations"
+TestDataSheets.Add "Major Alterations", "Minor Alterations"
 
-' Load test data
-Dim testData
-Set testData = LoadTestData("..\\Test_Data\\App_Specific\\PolicyData.xlsx", "NewPolicy")
+' Set file paths for controller Excel file and reports folder
+Set fso = CreateObject("Scripting.FileSystemObject")
+Set testdatafilepath=fso.GetFile(environment("TestDir")&"\..\..\Test_Data\CLS\Controller.xlsx")
+ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH")=testdatafilepath.ParentFolder&"\Controller.xlsx"
+ENVIRONMENT("CONTROLLER_EXCEL_SHEET_NAME")="Controller$"
 
-' Execute test steps
-PolicyFunctions.Login testData("Username"), testData("Password")
-PolicyFunctions.NavigateToPolicyCreation
-PolicyFunctions.CreateNewPolicy testData
-PolicyFunctions.VerifyPolicyCreated testData("PolicyNumber")
-PolicyFunctions.Logout
+Set fso = CreateObject("Scripting.FileSystemObject")
+Set ReportsFolderpath=fso.GetFolder(environment("TestDir")&"\..\..\Test_Reports\CLS\")
+ReportsFolder= ReportsFolderpath.ParentFolder&"\CLS"
+ENVIRONMENT("REPORTS_FOLDER")=ReportsFolder
+filepath =ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH")
+sheetname = ENVIRONMENT("CONTROLLER_EXCEL_SHEET_NAME")
 
-' End test
-EndTest
+    ' Create and open database connection
+    Dim conn
+    Set conn = CreateObject("ADODB.Connection")
+    conn.ConnectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & filepath & ";Extended Properties='Excel 12.0 Xml;HDR=YES;IMEX=1';"
+    conn.Open
+
+    ' Get recordset based on query
+    Dim rs
+    Set rs = GetRecordset(sheetname)
+
+    ProcessRecords rs
+
+
+'*********************************************
+' Function Name : GetRecordset
+' Purpose       : Retrieves a recordset from an Excel sheet based on a specific query
+' Parameters    : 
+'   - sheetname (String): Name of the Excel sheet to query
+' Returns       : ADODB.Recordset - The recordset retrieved from the Excel sheet
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Function GetRecordset(sheetname)
+    Dim query
+    ' Construct SQL query to filter records based on certain conditions
+    query = "SELECT * FROM [" & sheetname & "A4:Z100] WHERE [Execute (Y/N)] = 'Y' AND [App Name] = 'CLS'"
+    conn.Close ' Close any existing connection
+    ' Retrieve a disconnected recordset using the specified query and file path
+    Set GetRecordset = data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"), query)
+End Function
+
+'*********************************************
+' Subroutine Name : ProcessRecords
+' Purpose         : Processes records from the provided recordset and performs relevant actions
+' Parameters      : 
+'   - rs (ADODB.Recordset): The recordset containing records to process
+' Returns         : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log      :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the subroutine  |
+'********************END*************************
+
+Sub ProcessRecords(rs)
+    Do Until rs.EOF ' Loop through the recordset until the end
+        Dim functionality, dependencyReference, testDataSheet, tcid, product, executionFolder, prevTCID, prevProduct
+        ' Retrieve field values from the recordset
+        functionality = rs.Fields("Functionality").Value
+        dependencyReference = rs.Fields("Dependent Test Case Reference").Value
+        tcid = rs.Fields("TCID").Value
+        product = rs.Fields("Product").Value
+        ' Store values in environment variables
+        Environment("TC_ID") = tcid
+        Environment("PRODUCT_NAME") = tcid
+        ON_FAILURE = rs.Fields("ON_FAILURE").Value
+        ' Set up folder structure for reporting
+        executionFolder = folderManager.SetupReportFolders(ENVIRONMENT("REPORTS_FOLDER"), tcid)
+        environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") = executionFolder
+
+        ' Execute the action defined by the functionality and handle failure scenarios
+        ExecuteAction functionality, ON_FAILURE
+
+        ' Move to the next record in the recordset
+        rs.MoveNext
+    Loop
+End Sub
+
+
+' Subroutine to create a verification Excel file for a specific functionality
+'*********************************************
+' Function Name : CreateVerificationExcel
+' Purpose       : Creates a verification Excel file for a given functionality and sets its path
+' Parameters    : 
+'   - functionality (String): The name of the functionality for which the Excel file is created
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub CreateVerificationExcel(functionality,testDataSheet)
+    Dim CLSVerificationexcelFileName, CLS_VERIFICATION_EXCEL_PATH
+    ' Define the filename for the verification Excel file
+    CLSVerificationexcelFileName = Environment("TC_ID") & "_" & functionality & ".xlsx"
+    ' Define the full path for the verification Excel file
+    CLS_VERIFICATION_EXCEL_PATH = environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") & "\" & CLSVerificationexcelFileName
+    ' Store the path in an environment variable
+    Environment("OUT_CLS_VERIFICATION_EXCEL_PATH") = CLS_VERIFICATION_EXCEL_PATH
+    ' Create the Excel file with specific headers
+    data.CreateExcelFile ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH"),CLS_VERIFICATION_EXCEL_PATH,testDataSheet
+End Sub
+
+'*********************************************
+' Function Name : CreateDocument
+' Purpose       : Creates a Word document for a given functionality and sets its path
+' Parameters    : 
+'   - functionality (String): The name of the functionality for which the document is created
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub CreateDocument(functionality)
+    Dim docPath, ScreenshotdocFilePath
+    ' Define the filename for the document
+    docPath = Environment("TC_ID") & "_" & functionality & ".docx"
+    ' Define the full path for the document
+    ScreenshotdocFilePath = environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") & "\" & docPath
+    ' Store the path in an environment variable
+    Environment("OUT_WORD_SCREENSHOT_PATH") = ScreenshotdocFilePath
+
+    ' Attempt to create the document
+    If Not word.CreateDocument() Then
+        MsgBox "Failed to create report." ' Display error message if document creation fails
+    End If
+    ' Create a title page for the document
+    word.CreateTitlePage(Environment("TC_ID") & "_" & functionality & "_Report")
+End Sub
+
+
+
+' Subroutine to process a dependency reference
+'*********************************************
+' Function Name : ProcessDependencyReference
+' Purpose       : Processes the dependency reference to extract field values from a specific sheet
+' Parameters    : 
+'   - dependencyReference (String): Reference to the dependent field and sheet
+'   - conn (ADODB.Connection): Database connection object for executing queries
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub ProcessDependencyReference(dependencyReference, conn)
+    Dim dependentSheetName, dependentFieldName, query, rsDependent, fieldValue
+    ' Extract the dependent sheet name and field name from the dependency reference
+    dependentSheetName = Split(dependencyReference, "_")(1) ' Second part is the sheet name
+    dependentFieldName = Split(dependencyReference, "_")(0) ' First part is the field name
+    ' Construct query to fetch the dependent field value from the sheet
+    query = "SELECT [" & dependentFieldName & "] FROM [" & dependentSheetName & "$A4:Z100]"
+    ' Execute the query and retrieve the value
+    Set rsDependent = CreateObject("ADODB.Recordset")
+    rsDependent.Open query, conn
+    fieldValue = rsDependent.Fields(dependentFieldName).Value
+    ' Store the field value in the environment variable
+    Environment(dependentFieldName) = fieldValue
+    MsgBox "Field Value (Ease Field): " & fieldValue ' Display the value for debugging
+    rsDependent.Close ' Close the recordset
+    Set rsDependent = Nothing ' Release the recordset object
+End Sub
+
+'*********************************************
+' Function Name : ExecuteAction
+' Purpose       : Executes a sequence of actions based on the given functionality and flow
+' Parameters    : 
+'   - functionality (String): Name of the functionality to execute
+'   - On_failure (String): Strategy to follow on failure (e.g., 'Go to next testcase')
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub ExecuteAction(functionality, On_failure)
+    Dim excelpath, DatasheetName, query, rsDataSheet, flowArray, functionName, testDataSheet
+
+    ' Check if the functionality is part of the defined flows
+    If Flows.Exists(functionality) Then
+        flowArray = Flows(functionality) ' Retrieve the corresponding flow array
+        For Each functionName In flowArray
+            ' Terminate any running Word processes (cleanup step)
+            Set objWMI = GetObject("winmgmts:\\.\root\cimv2")
+            Set colProcesses = objWMI.ExecQuery("Select * From Win32_Process Where Name = 'WINWORD.EXE'")
+            For Each objProcess In colProcesses
+                objProcess.Terminate()
+            Next
+            ' Check if the function name has a corresponding test data sheet
+            If TestDataSheets.Exists(functionName) Then
+                testDataSheet = TestDataSheets(functionName)
+                DatasheetName = testDataSheet & "$" ' Prepare the sheet name for query
+                Environment("TEST_DATA_SHEET_NAME") = testDataSheet
+                ' Construct query to retrieve test data from the sheet
+                query = "SELECT * FROM [" & DatasheetName & "A4:Z100]"
+                Set rsDataSheet = data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"), query)
+                ' Adjust the function name for alterations
+                If lcase(functionName) = "minor alterations" Or lcase(functionName) = "major alterations" Then
+                    functionName = "alterations"
+                End If
+                ' Create a document for the specific functionality
+                CreateDocument functionName
+                
+                ' Handle verification-specific functionality
+                If LCase(functionName) = "proposalverification" or  LCase(functionName)="policyverification" Then                    
+			sheetName="New$"
+			query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
+			set rsMappingSheet=data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"),query)             
+                    call data.Create_CLS_EASE_MappingDictionary(rsMappingSheet,"Ease Fields",ENVIRONMENT("TC_ID"))
+                    data.SetRecordset rsDataSheet
+                    CreateVerificationExcel functionName,testDataSheet
+                    
+                End If
+                ' Execute the action using the class instance
+                Call GetClassInstance(oAction, functionName)
+                On Error Resume Next
+                Execute "Call oAction" ' Execute the action dynamically
+                If err.number<>0 Then
+                	' Handle failure scenarios
+	                report.StatusWithScreenShot "Fail", "Failed to Execute Functionality " & functionName
+	                word.AddSectionWithScreenShot "Failed to Execute Functionality " & Chr(34) & functionName & Chr(34)
+	                If lcase(On_failure) = "go to next testcase" Then
+	                    Exit Sub ' Skip to the next test case on failure
+	                End If
+                End If                
+                On Error GoTo 0
+            End If
+        Next
+    Else
+        MsgBox "Flow not found: " & functionality ' Display an error if the flow is not found
+    End If
+End Sub
+
+
+'ENVIRONMENT("TC_ID")="TC001"
+'excelpath="C:\Users\80012665\Documents\eTiqa_Test_Automation\Test_Data\CLS\Controller.xlsx"
+'sheetName="Proposal Verification$"
+'query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
+'set rsUWSheet=data.GetExcelFileAsDisconnectedRecordSet(excelpath,query)
+'data.SetRecordset(rsUWSheet)
+''  Set rs = data.FilterData("SCREEN_NAME='Proposal Information' AND TAB_NAME = 'Basic Info1'")
+''msgbox  rs.Fields("Action").Value
+'data.GetDataByFilter_WithoutColumn("SCREEN_NAME='Proposal Information' AND TAB_NAME = 'Basic Info1' AND CLS_FIELD_NAME='Agent'")
+'
+'
+'ENVIRONMENT("TC_ID")="TC001"
+'excelpath="C:\Users\80012665\Documents\eTiqa_Test_Automation\Test_Data\CLS\Controller.xlsx"
+'sheetName="nEW$"
+'query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
+'set rsMappingSheet=data.GetExcelFileAsDisconnectedRecordSet(excelpath,query)
+'             
+'call data.Create_CLS_EASE_MappingDictionary(rsMappingSheet,"Ease Fields","TC001")
+'
+'MSGBOX DATA.getEaseData("Proposal Number")
+
+cls.GetPage.WebElement("html id==label_spn_product_flags","visible==true","index==0").Highlight
+
 ```
-
-## Example 2: Policy Endorsement
-
-This example shows how to process a policy endorsement for an existing policy.
-
-### Test Data
-
-The test data for this example is located in `Test_Data\App_Specific\EndorsementData.xlsx` and includes:
-
-- Existing policy number
-- Endorsement type
-- Change details
-- Effective date
-
-### Test Script
-
-```vbscript
-' Example Test Script: Policy_Endorsement.vbs
-Option Explicit
-
-' Load required libraries and repositories
-LoadFunctionLibrary "..\\Function_Libraries\\Generic\\CommonFunctions.vbs"
-LoadFunctionLibrary "..\\Function_Libraries\\App_Specific\\EndorsementFunctions.vbs"
-LoadObjectRepository "..\\Object_Repositories\\PolicyEndorsement.tsr"
-
-' Initialize test
-InitializeTest "Process Policy Endorsement"
-
-' Load test data
-Dim testData
-Set testData = LoadTestData("..\\Test_Data\\App_Specific\\EndorsementData.xlsx", "StandardEndorsement")
-
-' Execute test steps
-EndorsementFunctions.Login testData("Username"), testData("Password")
-EndorsementFunctions.SearchPolicy testData("PolicyNumber")
-EndorsementFunctions.ProcessEndorsement testData
-EndorsementFunctions.VerifyEndorsement testData("EndorsementNumber")
-EndorsementFunctions.Logout
-
-' End test
-EndTest
-```
-
----
 
 # Troubleshooting
 
