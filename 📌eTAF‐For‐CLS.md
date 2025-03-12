@@ -412,7 +412,6 @@ Class StatusTrack
         report.StatusWithScreenShot "info", "uw status track"
     End Function
 End Class
-
 ```
 
 ## Function Library Organization
@@ -427,6 +426,7 @@ graph TD
     C --> G[Login Functions]
     C --> H[Policy Functions]
     C --> I[Claims Functions]
+
 ```
 
 ---
@@ -1499,9 +1499,9 @@ End Function
 End Class
 ```
 ## Run Specific part by reading data from excel.Dubug and Dry Run purpose only
-
-'ENVIRONMENT("TC_ID")="TC001"
-'excelpath="C:\Users\80012665\Documents\eTiqa_Test_Automation\Test_Data\CLS\Controller.xlsx"
+```vbscript
+ 'ENVIRONMENT("TC_ID")="TC001"
+ 'excelpath="C:\Users\80012665\Documents\eTiqa_Test_Automation\Test_Data\CLS\Controller.xlsx"
 'sheetName="Proposal Verification$"
 'query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
 'set rsUWSheet=data.GetExcelFileAsDisconnectedRecordSet(excelpath,query)
@@ -1509,6 +1509,7 @@ End Class
 
 cls.getPage.WebEdit().set data.getDataByfield("UserNase")
 
+```
 
 ## UFT Web Objects Guide
 
@@ -1706,10 +1707,12 @@ dialogText = cls.getpopuptext()
 
 cls.hasdialog()
 
+```
 
 ## Mouse clicks
-how to click buttons/Links/Images etc if normal uft one click does not wokr or step is passed but click does not perform
 ```
+how to click buttons/Links/Images etc if normal uft one click does not wokr or step is passed but click does not perform
+
 ' Set the replay type to mouse
     setting.webpackage("ReplayType") = 2
  cls.GetPage.WebElement("html id==label_Decisions").Click
@@ -1734,6 +1737,7 @@ When identifying objects, you can use various properties:
 ```
 
 ## How to Take screenshots. Example Below
+```
 ' Capture a screenshot after submitting the proposal
   report.StatusWithScreenShot "info", "Submit proposal" 
 report.StatusWithScreenShot "pass", "Submit proposal"
@@ -1741,9 +1745,9 @@ report.StatusWithScreenShot "fail", "Submit proposal"
 
  ' Add the submit proposal action to the Word document with a screenshot
  word.AddSectionWithScreenShot "Submit Proposal"
-
-## How to work with verification functions
 ```
+## How to work with verification functions
+```vbscript
 cls.Verify_CLS_Data objecttype,  clsfieldname&"=="&expecteddata, "==",objectproperty
 
 Example
