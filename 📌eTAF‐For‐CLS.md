@@ -148,7 +148,6 @@ Test scripts are the entry point for test execution. They coordinate the use of 
 
 ## Driver Script Structure
 
-
 The driver script is responsible for:
 
  * Defining the possible test execution flows.
@@ -332,6 +331,477 @@ Function libraries contain reusable code organized by business functionality. Ea
 Set UW=Nothing
 Set UW=New UnderWriting
 Set ST=New StatusTrack
+
+
+
+'*********************************************
+' Class Name : StatusTrack
+' Purpose    : Manages the navigation and operations related to the "Status Track" section in the application
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author        | Comments                             |
+'   |---------|------------|---------------|--------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna       | Initial creation of the StatusTrack class |
+'********************END*************************
+
+Class StatusTrack
+    '*********************************************
+    ' Function Name : UWStatusTrack
+    ' Purpose       : Navigates to the "Status Track" work area, performs search operations, and verifies the "Underwriting Status Track" functionality
+    ' Parameters    : None
+    ' Returns       : None
+    ' Author Information:
+    '   - Author          : Krishna
+    '   - Created On      : 01-Mar-2025
+    '   - Last Modified By: Krishna
+    '   - Last Modified On: 01-Mar-2025
+    ' Change Log    :
+    '   | Version | Date       | Author        | Comments                             |
+    '   |---------|------------|---------------|--------------------------------------|
+    '   | 1.0     | 01-Mar-25  | Krishna       | Initial creation of the function     |
+    ' Usage Example : 
+    '   Dim obj
+    '   Set obj = New StatusTrack
+    '   obj.UWStatusTrack
+    '********************END*************************
+
+    public Default Function UWStatusTrack()
+        ' Define the navigation path for the "Status Track" section
+        navigationpath = "Common;Status Track"
+
+        ' Navigate to the specified work area using the navigation path
+        cls.NavigateToWorkArea navigationpath
+
+        ' Select the proposal/policy from the dropdown using the provided data
+        cls.GetPage.WebList("html id==strPropPolSelect").Select data.GetDataByField("Select Proposal/Policy")
+
+        ' Click on the "Search Proposal" link
+        cls.GetPage.Link("html id==searchProposal").Click
+
+        ' Enter the proposal number in the text field
+        cls.GetPage.WebEdit("html id==strPropNbr").Set data.GetDataByField("Proposal No")
+
+        ' Click on the "Search" button to initiate the search
+        cls.GetPage.Link("name==Search").Click
+        wait 5
+        ' Capture a status screenshot for the search operation
+        report.StatusWithScreenShot "info", "search proposal"
+
+        ' Create a description object to identify the proposal link in the search results
+        Set odes = Description.Create
+        odes.Add "micclass", "Link"
+        odes.Add "xpath", "//TABLE[@id='results']/TBODY[1]/TR[2]/TD[1]/A[1]"
+
+        ' Retrieve the proposal link object and perform actions on it
+        Set oSelect = cls.GetPage().WebTable("html id==results").ChildObjects(odes)
+
+        ' Highlight the proposal link
+        oSelect(0).Highlight
+
+        ' Click on the proposal link to open its details
+        oSelect(0).Click
+
+        ' Click on the second "Search" button to confirm navigation
+        cls.GetPage.Link("name==Search", "index==1").Click
+
+        ' Capture a status screenshot for the underwriting status track operation
+        report.StatusWithScreenShot "info", "uw status track"
+    End Function
+End Class
+
+```
+
+## Function Library Organization
+
+```mermaid
+graph TD
+    A[Function Libraries] --> B[Generic Libraries]
+    A --> C[Application-Specific Libraries]
+    B --> D[Common Utilities]
+    B --> E[Reporting Functions]
+    B --> F[Data Handling Functions]
+    C --> G[Login Functions]
+    C --> H[Policy Functions]
+    C --> I[Claims Functions]
+```
+
+---
+
+# Batch Execution
+
+The framework supports batch execution of test cases using controller files that specify which test cases to run.
+
+## Controller File Setup
+
+1. Create or update the controller Excel file
+2. Mark test cases to execute with "Y" in the Execute column
+3. Specify the relevant test data sheet for each test case
+
+
+
+## CI/CT Integration
+
+For continuous integration/continuous testing:
+
+1. Configure batch files with appropriate parameters
+2. Set up the CI/CT tool to trigger the batch execution
+3. Configure report paths for result collection
+4. Set up notification mechanisms for test results
+
+---
+
+# Test Reporting
+
+The framework generates comprehensive reports in multiple formats to cater to different stakeholders.
+
+## Report Types
+
+1. **UFT One Reports**: Technical reports with detailed test steps and outcomes
+2. **Word Evidence Reports**: Formal test evidence with screenshots for business users
+3. **Excel Verification Reports**: Detailed verification records for specific test points
+
+## Report Generation
+
+Reports are automatically generated during test execution and stored in the appropriate folders under `Test_Reports`.
+
+```mermaid
+graph TD
+    A[Test Execution] --> B[UFT One Technical Reports]
+    A --> C[Word Evidence Reports]
+    A --> D[Excel Verification Reports]
+    B --> E[For QA Engineers]
+    C --> F[For Business Users & Audit]
+    D --> G[For Detailed Analysis]
+```
+
+## Report Features
+
+* Timestamp for execution
+* Pass/Fail status
+* Error details when applicable
+* Screenshots for critical steps
+* Summary statistics for batch runs
+
+---
+
+# Example Test Cases
+
+To help you understand how to use the framework effectively, we've included two example test cases:
+
+## Example 1: Creating a  script to deal with underwriting
+
+### Test Data
+
+The test data for this example is located in `Test_Data\CLS\Controller.xlsx` and includes:
+
+- Controller
+- UW sheet to store data related to underwriting
+
+### Driver Test Script
+
+```vbscript
+' Declare variables
+Dim Flows, flowKey, flowArray, i
+Set Flows = CreateObject("Scripting.Dictionary")
+Set TestDataSheets = CreateObject("Scripting.Dictionary")
+
+' Define the  possible flows
+Flows.Add "flow1", Array("ProposalVerification", "Underwriting","Payment", "PolicyGeneration", "PolicyVerification")
+Flows.Add "flow2", Array("Payment", "PolicyGeneration", "PolicyVerification")
+Flows.Add "flow3", Array("Payment", "PolicyGeneration", "PolicyVerification", "Alterations")
+Flows.Add "flow4", Array("Minor Alterations","Major Alterations")
+Flows.Add "flow5", Array("ProposalVerification")
+
+' Define test data sheets for each functionality
+TestDataSheets.Add "ProposalVerification", "Proposal Verification"
+TestDataSheets.Add "Underwriting", "UW"
+TestDataSheets.Add "Payment", "RV"
+TestDataSheets.Add "PolicyGenerator", "GeneratePolicy"
+TestDataSheets.Add "PolicyVerification", "TestDataSheet5"
+TestDataSheets.Add "Minor Alterations", "Minor Alterations"
+TestDataSheets.Add "Major Alterations", "Minor Alterations"
+
+' Set file paths for controller Excel file and reports folder
+Set fso = CreateObject("Scripting.FileSystemObject")
+Set testdatafilepath=fso.GetFile(environment("TestDir")&"\..\..\Test_Data\CLS\Controller.xlsx")
+ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH")=testdatafilepath.ParentFolder&"\Controller.xlsx"
+ENVIRONMENT("CONTROLLER_EXCEL_SHEET_NAME")="Controller$"
+
+Set fso = CreateObject("Scripting.FileSystemObject")
+Set ReportsFolderpath=fso.GetFolder(environment("TestDir")&"\..\..\Test_Reports\CLS\")
+ReportsFolder= ReportsFolderpath.ParentFolder&"\CLS"
+ENVIRONMENT("REPORTS_FOLDER")=ReportsFolder
+filepath =ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH")
+sheetname = ENVIRONMENT("CONTROLLER_EXCEL_SHEET_NAME")
+
+    ' Create and open database connection
+    Dim conn
+    Set conn = CreateObject("ADODB.Connection")
+    conn.ConnectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & filepath & ";Extended Properties='Excel 12.0 Xml;HDR=YES;IMEX=1';"
+    conn.Open
+
+    ' Get recordset based on query
+    Dim rs
+    Set rs = GetRecordset(sheetname)
+
+    ProcessRecords rs
+
+
+'*********************************************
+' Function Name : GetRecordset
+' Purpose       : Retrieves a recordset from an Excel sheet based on a specific query
+' Parameters    : 
+'   - sheetname (String): Name of the Excel sheet to query
+' Returns       : ADODB.Recordset - The recordset retrieved from the Excel sheet
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Function GetRecordset(sheetname)
+    Dim query
+    ' Construct SQL query to filter records based on certain conditions
+    query = "SELECT * FROM [" & sheetname & "A4:Z100] WHERE [Execute (Y/N)] = 'Y' AND [App Name] = 'CLS'"
+    conn.Close ' Close any existing connection
+    ' Retrieve a disconnected recordset using the specified query and file path
+    Set GetRecordset = data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"), query)
+End Function
+
+'*********************************************
+' Subroutine Name : ProcessRecords
+' Purpose         : Processes records from the provided recordset and performs relevant actions
+' Parameters      : 
+'   - rs (ADODB.Recordset): The recordset containing records to process
+' Returns         : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log      :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the subroutine  |
+'********************END*************************
+
+Sub ProcessRecords(rs)
+    Do Until rs.EOF ' Loop through the recordset until the end
+        Dim functionality, dependencyReference, testDataSheet, tcid, product, executionFolder, prevTCID, prevProduct
+        ' Retrieve field values from the recordset
+        functionality = rs.Fields("Functionality").Value
+        dependencyReference = rs.Fields("Dependent Test Case Reference").Value
+        tcid = rs.Fields("TCID").Value
+        product = rs.Fields("Product").Value
+        ' Store values in environment variables
+        Environment("TC_ID") = tcid
+        Environment("PRODUCT_NAME") = tcid
+        ON_FAILURE = rs.Fields("ON_FAILURE").Value
+        ' Set up folder structure for reporting
+        executionFolder = folderManager.SetupReportFolders(ENVIRONMENT("REPORTS_FOLDER"), tcid)
+        environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") = executionFolder
+
+        ' Execute the action defined by the functionality and handle failure scenarios
+        ExecuteAction functionality, ON_FAILURE
+
+        ' Move to the next record in the recordset
+        rs.MoveNext
+    Loop
+End Sub
+
+
+' Subroutine to create a verification Excel file for a specific functionality
+'*********************************************
+' Function Name : CreateVerificationExcel
+' Purpose       : Creates a verification Excel file for a given functionality and sets its path
+' Parameters    : 
+'   - functionality (String): The name of the functionality for which the Excel file is created
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub CreateVerificationExcel(functionality,testDataSheet)
+    Dim CLSVerificationexcelFileName, CLS_VERIFICATION_EXCEL_PATH
+    ' Define the filename for the verification Excel file
+    CLSVerificationexcelFileName = Environment("TC_ID") & "_" & functionality & ".xlsx"
+    ' Define the full path for the verification Excel file
+    CLS_VERIFICATION_EXCEL_PATH = environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") & "\" & CLSVerificationexcelFileName
+    ' Store the path in an environment variable
+    Environment("OUT_CLS_VERIFICATION_EXCEL_PATH") = CLS_VERIFICATION_EXCEL_PATH
+    ' Create the Excel file with specific headers
+    data.CreateExcelFile ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH"),CLS_VERIFICATION_EXCEL_PATH,testDataSheet
+End Sub
+
+'*********************************************
+' Function Name : CreateDocument
+' Purpose       : Creates a Word document for a given functionality and sets its path
+' Parameters    : 
+'   - functionality (String): The name of the functionality for which the document is created
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub CreateDocument(functionality)
+    Dim docPath, ScreenshotdocFilePath
+    ' Define the filename for the document
+    docPath = Environment("TC_ID") & "_" & functionality & ".docx"
+    ' Define the full path for the document
+    ScreenshotdocFilePath = environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") & "\" & docPath
+    ' Store the path in an environment variable
+    Environment("OUT_WORD_SCREENSHOT_PATH") = ScreenshotdocFilePath
+
+    ' Attempt to create the document
+    If Not word.CreateDocument() Then
+        MsgBox "Failed to create report." ' Display error message if document creation fails
+    End If
+    ' Create a title page for the document
+    word.CreateTitlePage(Environment("TC_ID") & "_" & functionality & "_Report")
+End Sub
+
+
+
+' Subroutine to process a dependency reference
+'*********************************************
+' Function Name : ProcessDependencyReference
+' Purpose       : Processes the dependency reference to extract field values from a specific sheet
+' Parameters    : 
+'   - dependencyReference (String): Reference to the dependent field and sheet
+'   - conn (ADODB.Connection): Database connection object for executing queries
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub ProcessDependencyReference(dependencyReference, conn)
+    Dim dependentSheetName, dependentFieldName, query, rsDependent, fieldValue
+    ' Extract the dependent sheet name and field name from the dependency reference
+    dependentSheetName = Split(dependencyReference, "_")(1) ' Second part is the sheet name
+    dependentFieldName = Split(dependencyReference, "_")(0) ' First part is the field name
+    ' Construct query to fetch the dependent field value from the sheet
+    query = "SELECT [" & dependentFieldName & "] FROM [" & dependentSheetName & "$A4:Z100]"
+    ' Execute the query and retrieve the value
+    Set rsDependent = CreateObject("ADODB.Recordset")
+    rsDependent.Open query, conn
+    fieldValue = rsDependent.Fields(dependentFieldName).Value
+    ' Store the field value in the environment variable
+    Environment(dependentFieldName) = fieldValue
+    MsgBox "Field Value (Ease Field): " & fieldValue ' Display the value for debugging
+    rsDependent.Close ' Close the recordset
+    Set rsDependent = Nothing ' Release the recordset object
+End Sub
+
+'*********************************************
+' Function Name : ExecuteAction
+' Purpose       : Executes a sequence of actions based on the given functionality and flow
+' Parameters    : 
+'   - functionality (String): Name of the functionality to execute
+'   - On_failure (String): Strategy to follow on failure (e.g., 'Go to next testcase')
+' Returns       : None
+' Author Information:
+'   - Author          : Krishna
+'   - Created On      : 01-Mar-2025
+'   - Last Modified By: Krishna
+'   - Last Modified On: 01-Mar-2025
+' Change Log    :
+'   | Version | Date       | Author    | Comments                             |
+'   |---------|------------|-----------|-------------------------------------|
+'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
+'********************END*************************
+
+Sub ExecuteAction(functionality, On_failure)
+    Dim excelpath, DatasheetName, query, rsDataSheet, flowArray, functionName, testDataSheet
+
+    ' Check if the functionality is part of the defined flows
+    If Flows.Exists(functionality) Then
+        flowArray = Flows(functionality) ' Retrieve the corresponding flow array
+        For Each functionName In flowArray
+            ' Terminate any running Word processes (cleanup step)
+            Set objWMI = GetObject("winmgmts:\\.\root\cimv2")
+            Set colProcesses = objWMI.ExecQuery("Select * From Win32_Process Where Name = 'WINWORD.EXE'")
+            For Each objProcess In colProcesses
+                objProcess.Terminate()
+            Next
+            ' Check if the function name has a corresponding test data sheet
+            If TestDataSheets.Exists(functionName) Then
+                testDataSheet = TestDataSheets(functionName)
+                DatasheetName = testDataSheet & "$" ' Prepare the sheet name for query
+                Environment("TEST_DATA_SHEET_NAME") = testDataSheet
+                ' Construct query to retrieve test data from the sheet
+                query = "SELECT * FROM [" & DatasheetName & "A4:Z100]"
+                Set rsDataSheet = data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"), query)
+                ' Adjust the function name for alterations
+                If lcase(functionName) = "minor alterations" Or lcase(functionName) = "major alterations" Then
+                    functionName = "alterations"
+                End If
+                ' Create a document for the specific functionality
+                CreateDocument functionName
+                
+                ' Handle verification-specific functionality
+                If LCase(functionName) = "proposalverification" or  LCase(functionName)="policyverification" Then                    
+			sheetName="New$"
+			query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
+			set rsMappingSheet=data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"),query)             
+                    call data.Create_CLS_EASE_MappingDictionary(rsMappingSheet,"Ease Fields",ENVIRONMENT("TC_ID"))
+                    data.SetRecordset rsDataSheet
+                    CreateVerificationExcel functionName,testDataSheet
+                    
+                End If
+                ' Execute the action using the class instance
+                Call GetClassInstance(oAction, functionName)
+                On Error Resume Next
+                Execute "Call oAction" ' Execute the action dynamically
+                If err.number<>0 Then
+                	' Handle failure scenarios
+	                report.StatusWithScreenShot "Fail", "Failed to Execute Functionality " & functionName
+	                word.AddSectionWithScreenShot "Failed to Execute Functionality " & Chr(34) & functionName & Chr(34)
+	                If lcase(On_failure) = "go to next testcase" Then
+	                    Exit Sub ' Skip to the next test case on failure
+	                End If
+                End If                
+                On Error GoTo 0
+            End If
+        Next
+    Else
+        MsgBox "Flow not found: " & functionality ' Display an error if the flow is not found
+    End If
+End Sub
+```
+
+Function Library Built for handling UnderWritinmg.
+
+```vb script
 '*********************************************
 ' Class Name : UnderWriting
 ' Purpose    : Manages the navigation and operations related to the "Underwriting" section in the application
@@ -1027,472 +1497,7 @@ Function Populate_Info_In_Decesion_Tab()
 End Function
 
 End Class
-
-
-'*********************************************
-' Class Name : StatusTrack
-' Purpose    : Manages the navigation and operations related to the "Status Track" section in the application
-' Author Information:
-'   - Author          : Krishna
-'   - Created On      : 01-Mar-2025
-'   - Last Modified By: Krishna
-'   - Last Modified On: 01-Mar-2025
-' Change Log    :
-'   | Version | Date       | Author        | Comments                             |
-'   |---------|------------|---------------|--------------------------------------|
-'   | 1.0     | 01-Mar-25  | Krishna       | Initial creation of the StatusTrack class |
-'********************END*************************
-
-Class StatusTrack
-    '*********************************************
-    ' Function Name : UWStatusTrack
-    ' Purpose       : Navigates to the "Status Track" work area, performs search operations, and verifies the "Underwriting Status Track" functionality
-    ' Parameters    : None
-    ' Returns       : None
-    ' Author Information:
-    '   - Author          : Krishna
-    '   - Created On      : 01-Mar-2025
-    '   - Last Modified By: Krishna
-    '   - Last Modified On: 01-Mar-2025
-    ' Change Log    :
-    '   | Version | Date       | Author        | Comments                             |
-    '   |---------|------------|---------------|--------------------------------------|
-    '   | 1.0     | 01-Mar-25  | Krishna       | Initial creation of the function     |
-    ' Usage Example : 
-    '   Dim obj
-    '   Set obj = New StatusTrack
-    '   obj.UWStatusTrack
-    '********************END*************************
-
-    public Default Function UWStatusTrack()
-        ' Define the navigation path for the "Status Track" section
-        navigationpath = "Common;Status Track"
-
-        ' Navigate to the specified work area using the navigation path
-        cls.NavigateToWorkArea navigationpath
-
-        ' Select the proposal/policy from the dropdown using the provided data
-        cls.GetPage.WebList("html id==strPropPolSelect").Select data.GetDataByField("Select Proposal/Policy")
-
-        ' Click on the "Search Proposal" link
-        cls.GetPage.Link("html id==searchProposal").Click
-
-        ' Enter the proposal number in the text field
-        cls.GetPage.WebEdit("html id==strPropNbr").Set data.GetDataByField("Proposal No")
-
-        ' Click on the "Search" button to initiate the search
-        cls.GetPage.Link("name==Search").Click
-        wait 5
-        ' Capture a status screenshot for the search operation
-        report.StatusWithScreenShot "info", "search proposal"
-
-        ' Create a description object to identify the proposal link in the search results
-        Set odes = Description.Create
-        odes.Add "micclass", "Link"
-        odes.Add "xpath", "//TABLE[@id='results']/TBODY[1]/TR[2]/TD[1]/A[1]"
-
-        ' Retrieve the proposal link object and perform actions on it
-        Set oSelect = cls.GetPage().WebTable("html id==results").ChildObjects(odes)
-
-        ' Highlight the proposal link
-        oSelect(0).Highlight
-
-        ' Click on the proposal link to open its details
-        oSelect(0).Click
-
-        ' Click on the second "Search" button to confirm navigation
-        cls.GetPage.Link("name==Search", "index==1").Click
-
-        ' Capture a status screenshot for the underwriting status track operation
-        report.StatusWithScreenShot "info", "uw status track"
-    End Function
-End Class
-
 ```
-
-## Function Library Organization
-
-```mermaid
-graph TD
-    A[Function Libraries] --> B[Generic Libraries]
-    A --> C[Application-Specific Libraries]
-    B --> D[Common Utilities]
-    B --> E[Reporting Functions]
-    B --> F[Data Handling Functions]
-    C --> G[Login Functions]
-    C --> H[Policy Functions]
-    C --> I[Claims Functions]
-```
-
----
-
-# Batch Execution
-
-The framework supports batch execution of test cases using controller files that specify which test cases to run.
-
-## Controller File Setup
-
-1. Create or update the controller Excel file
-2. Mark test cases to execute with "Y" in the Execute column
-3. Specify the relevant test data sheet for each test case
-
-
-
-## CI/CT Integration
-
-For continuous integration/continuous testing:
-
-1. Configure batch files with appropriate parameters
-2. Set up the CI/CT tool to trigger the batch execution
-3. Configure report paths for result collection
-4. Set up notification mechanisms for test results
-
----
-
-# Test Reporting
-
-The framework generates comprehensive reports in multiple formats to cater to different stakeholders.
-
-## Report Types
-
-1. **UFT One Reports**: Technical reports with detailed test steps and outcomes
-2. **Word Evidence Reports**: Formal test evidence with screenshots for business users
-3. **Excel Verification Reports**: Detailed verification records for specific test points
-
-## Report Generation
-
-Reports are automatically generated during test execution and stored in the appropriate folders under `Test_Reports`.
-
-```mermaid
-graph TD
-    A[Test Execution] --> B[UFT One Technical Reports]
-    A --> C[Word Evidence Reports]
-    A --> D[Excel Verification Reports]
-    B --> E[For QA Engineers]
-    C --> F[For Business Users & Audit]
-    D --> G[For Detailed Analysis]
-```
-
-## Report Features
-
-* Timestamp for execution
-* Pass/Fail status
-* Error details when applicable
-* Screenshots for critical steps
-* Summary statistics for batch runs
-
----
-
-# Example Test Cases
-
-To help you understand how to use the framework effectively, we've included two example test cases:
-
-## Example 1: Creating a  script to deal with underwriting
-
-### Test Data
-
-The test data for this example is located in `Test_Data\CLS\Controller.xlsx` and includes:
-
-- Controller
-- UW sheet to store data related to underwriting
-
-### Test Script
-
-```vbscript
-' Declare variables
-Dim Flows, flowKey, flowArray, i
-Set Flows = CreateObject("Scripting.Dictionary")
-Set TestDataSheets = CreateObject("Scripting.Dictionary")
-
-' Define the  possible flows
-Flows.Add "flow1", Array("ProposalVerification", "Underwriting","Payment", "PolicyGeneration", "PolicyVerification")
-Flows.Add "flow2", Array("Payment", "PolicyGeneration", "PolicyVerification")
-Flows.Add "flow3", Array("Payment", "PolicyGeneration", "PolicyVerification", "Alterations")
-Flows.Add "flow4", Array("Minor Alterations","Major Alterations")
-Flows.Add "flow5", Array("ProposalVerification")
-
-' Define test data sheets for each functionality
-TestDataSheets.Add "ProposalVerification", "Proposal Verification"
-TestDataSheets.Add "Underwriting", "UW"
-TestDataSheets.Add "Payment", "RV"
-TestDataSheets.Add "PolicyGenerator", "GeneratePolicy"
-TestDataSheets.Add "PolicyVerification", "TestDataSheet5"
-TestDataSheets.Add "Minor Alterations", "Minor Alterations"
-TestDataSheets.Add "Major Alterations", "Minor Alterations"
-
-' Set file paths for controller Excel file and reports folder
-Set fso = CreateObject("Scripting.FileSystemObject")
-Set testdatafilepath=fso.GetFile(environment("TestDir")&"\..\..\Test_Data\CLS\Controller.xlsx")
-ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH")=testdatafilepath.ParentFolder&"\Controller.xlsx"
-ENVIRONMENT("CONTROLLER_EXCEL_SHEET_NAME")="Controller$"
-
-Set fso = CreateObject("Scripting.FileSystemObject")
-Set ReportsFolderpath=fso.GetFolder(environment("TestDir")&"\..\..\Test_Reports\CLS\")
-ReportsFolder= ReportsFolderpath.ParentFolder&"\CLS"
-ENVIRONMENT("REPORTS_FOLDER")=ReportsFolder
-filepath =ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH")
-sheetname = ENVIRONMENT("CONTROLLER_EXCEL_SHEET_NAME")
-
-    ' Create and open database connection
-    Dim conn
-    Set conn = CreateObject("ADODB.Connection")
-    conn.ConnectionString = "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=" & filepath & ";Extended Properties='Excel 12.0 Xml;HDR=YES;IMEX=1';"
-    conn.Open
-
-    ' Get recordset based on query
-    Dim rs
-    Set rs = GetRecordset(sheetname)
-
-    ProcessRecords rs
-
-
-'*********************************************
-' Function Name : GetRecordset
-' Purpose       : Retrieves a recordset from an Excel sheet based on a specific query
-' Parameters    : 
-'   - sheetname (String): Name of the Excel sheet to query
-' Returns       : ADODB.Recordset - The recordset retrieved from the Excel sheet
-' Author Information:
-'   - Author          : Krishna
-'   - Created On      : 01-Mar-2025
-'   - Last Modified By: Krishna
-'   - Last Modified On: 01-Mar-2025
-' Change Log    :
-'   | Version | Date       | Author    | Comments                             |
-'   |---------|------------|-----------|-------------------------------------|
-'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
-'********************END*************************
-
-Function GetRecordset(sheetname)
-    Dim query
-    ' Construct SQL query to filter records based on certain conditions
-    query = "SELECT * FROM [" & sheetname & "A4:Z100] WHERE [Execute (Y/N)] = 'Y' AND [App Name] = 'CLS'"
-    conn.Close ' Close any existing connection
-    ' Retrieve a disconnected recordset using the specified query and file path
-    Set GetRecordset = data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"), query)
-End Function
-
-'*********************************************
-' Subroutine Name : ProcessRecords
-' Purpose         : Processes records from the provided recordset and performs relevant actions
-' Parameters      : 
-'   - rs (ADODB.Recordset): The recordset containing records to process
-' Returns         : None
-' Author Information:
-'   - Author          : Krishna
-'   - Created On      : 01-Mar-2025
-'   - Last Modified By: Krishna
-'   - Last Modified On: 01-Mar-2025
-' Change Log      :
-'   | Version | Date       | Author    | Comments                             |
-'   |---------|------------|-----------|-------------------------------------|
-'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the subroutine  |
-'********************END*************************
-
-Sub ProcessRecords(rs)
-    Do Until rs.EOF ' Loop through the recordset until the end
-        Dim functionality, dependencyReference, testDataSheet, tcid, product, executionFolder, prevTCID, prevProduct
-        ' Retrieve field values from the recordset
-        functionality = rs.Fields("Functionality").Value
-        dependencyReference = rs.Fields("Dependent Test Case Reference").Value
-        tcid = rs.Fields("TCID").Value
-        product = rs.Fields("Product").Value
-        ' Store values in environment variables
-        Environment("TC_ID") = tcid
-        Environment("PRODUCT_NAME") = tcid
-        ON_FAILURE = rs.Fields("ON_FAILURE").Value
-        ' Set up folder structure for reporting
-        executionFolder = folderManager.SetupReportFolders(ENVIRONMENT("REPORTS_FOLDER"), tcid)
-        environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") = executionFolder
-
-        ' Execute the action defined by the functionality and handle failure scenarios
-        ExecuteAction functionality, ON_FAILURE
-
-        ' Move to the next record in the recordset
-        rs.MoveNext
-    Loop
-End Sub
-
-
-' Subroutine to create a verification Excel file for a specific functionality
-'*********************************************
-' Function Name : CreateVerificationExcel
-' Purpose       : Creates a verification Excel file for a given functionality and sets its path
-' Parameters    : 
-'   - functionality (String): The name of the functionality for which the Excel file is created
-' Returns       : None
-' Author Information:
-'   - Author          : Krishna
-'   - Created On      : 01-Mar-2025
-'   - Last Modified By: Krishna
-'   - Last Modified On: 01-Mar-2025
-' Change Log    :
-'   | Version | Date       | Author    | Comments                             |
-'   |---------|------------|-----------|-------------------------------------|
-'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
-'********************END*************************
-
-Sub CreateVerificationExcel(functionality,testDataSheet)
-    Dim CLSVerificationexcelFileName, CLS_VERIFICATION_EXCEL_PATH
-    ' Define the filename for the verification Excel file
-    CLSVerificationexcelFileName = Environment("TC_ID") & "_" & functionality & ".xlsx"
-    ' Define the full path for the verification Excel file
-    CLS_VERIFICATION_EXCEL_PATH = environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") & "\" & CLSVerificationexcelFileName
-    ' Store the path in an environment variable
-    Environment("OUT_CLS_VERIFICATION_EXCEL_PATH") = CLS_VERIFICATION_EXCEL_PATH
-    ' Create the Excel file with specific headers
-    data.CreateExcelFile ENVIRONMENT("CONTROLLER_EXCEL_FILE_PATH"),CLS_VERIFICATION_EXCEL_PATH,testDataSheet
-End Sub
-
-'*********************************************
-' Function Name : CreateDocument
-' Purpose       : Creates a Word document for a given functionality and sets its path
-' Parameters    : 
-'   - functionality (String): The name of the functionality for which the document is created
-' Returns       : None
-' Author Information:
-'   - Author          : Krishna
-'   - Created On      : 01-Mar-2025
-'   - Last Modified By: Krishna
-'   - Last Modified On: 01-Mar-2025
-' Change Log    :
-'   | Version | Date       | Author    | Comments                             |
-'   |---------|------------|-----------|-------------------------------------|
-'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
-'********************END*************************
-
-Sub CreateDocument(functionality)
-    Dim docPath, ScreenshotdocFilePath
-    ' Define the filename for the document
-    docPath = Environment("TC_ID") & "_" & functionality & ".docx"
-    ' Define the full path for the document
-    ScreenshotdocFilePath = environment("CURRENT_EXECUTION_TIMESTAMP_FOLDER") & "\" & docPath
-    ' Store the path in an environment variable
-    Environment("OUT_WORD_SCREENSHOT_PATH") = ScreenshotdocFilePath
-
-    ' Attempt to create the document
-    If Not word.CreateDocument() Then
-        MsgBox "Failed to create report." ' Display error message if document creation fails
-    End If
-    ' Create a title page for the document
-    word.CreateTitlePage(Environment("TC_ID") & "_" & functionality & "_Report")
-End Sub
-
-
-
-' Subroutine to process a dependency reference
-'*********************************************
-' Function Name : ProcessDependencyReference
-' Purpose       : Processes the dependency reference to extract field values from a specific sheet
-' Parameters    : 
-'   - dependencyReference (String): Reference to the dependent field and sheet
-'   - conn (ADODB.Connection): Database connection object for executing queries
-' Returns       : None
-' Author Information:
-'   - Author          : Krishna
-'   - Created On      : 01-Mar-2025
-'   - Last Modified By: Krishna
-'   - Last Modified On: 01-Mar-2025
-' Change Log    :
-'   | Version | Date       | Author    | Comments                             |
-'   |---------|------------|-----------|-------------------------------------|
-'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
-'********************END*************************
-
-Sub ProcessDependencyReference(dependencyReference, conn)
-    Dim dependentSheetName, dependentFieldName, query, rsDependent, fieldValue
-    ' Extract the dependent sheet name and field name from the dependency reference
-    dependentSheetName = Split(dependencyReference, "_")(1) ' Second part is the sheet name
-    dependentFieldName = Split(dependencyReference, "_")(0) ' First part is the field name
-    ' Construct query to fetch the dependent field value from the sheet
-    query = "SELECT [" & dependentFieldName & "] FROM [" & dependentSheetName & "$A4:Z100]"
-    ' Execute the query and retrieve the value
-    Set rsDependent = CreateObject("ADODB.Recordset")
-    rsDependent.Open query, conn
-    fieldValue = rsDependent.Fields(dependentFieldName).Value
-    ' Store the field value in the environment variable
-    Environment(dependentFieldName) = fieldValue
-    MsgBox "Field Value (Ease Field): " & fieldValue ' Display the value for debugging
-    rsDependent.Close ' Close the recordset
-    Set rsDependent = Nothing ' Release the recordset object
-End Sub
-
-'*********************************************
-' Function Name : ExecuteAction
-' Purpose       : Executes a sequence of actions based on the given functionality and flow
-' Parameters    : 
-'   - functionality (String): Name of the functionality to execute
-'   - On_failure (String): Strategy to follow on failure (e.g., 'Go to next testcase')
-' Returns       : None
-' Author Information:
-'   - Author          : Krishna
-'   - Created On      : 01-Mar-2025
-'   - Last Modified By: Krishna
-'   - Last Modified On: 01-Mar-2025
-' Change Log    :
-'   | Version | Date       | Author    | Comments                             |
-'   |---------|------------|-----------|-------------------------------------|
-'   | 1.0     | 01-Mar-25  | Krishna   | Initial creation of the function    |
-'********************END*************************
-
-Sub ExecuteAction(functionality, On_failure)
-    Dim excelpath, DatasheetName, query, rsDataSheet, flowArray, functionName, testDataSheet
-
-    ' Check if the functionality is part of the defined flows
-    If Flows.Exists(functionality) Then
-        flowArray = Flows(functionality) ' Retrieve the corresponding flow array
-        For Each functionName In flowArray
-            ' Terminate any running Word processes (cleanup step)
-            Set objWMI = GetObject("winmgmts:\\.\root\cimv2")
-            Set colProcesses = objWMI.ExecQuery("Select * From Win32_Process Where Name = 'WINWORD.EXE'")
-            For Each objProcess In colProcesses
-                objProcess.Terminate()
-            Next
-            ' Check if the function name has a corresponding test data sheet
-            If TestDataSheets.Exists(functionName) Then
-                testDataSheet = TestDataSheets(functionName)
-                DatasheetName = testDataSheet & "$" ' Prepare the sheet name for query
-                Environment("TEST_DATA_SHEET_NAME") = testDataSheet
-                ' Construct query to retrieve test data from the sheet
-                query = "SELECT * FROM [" & DatasheetName & "A4:Z100]"
-                Set rsDataSheet = data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"), query)
-                ' Adjust the function name for alterations
-                If lcase(functionName) = "minor alterations" Or lcase(functionName) = "major alterations" Then
-                    functionName = "alterations"
-                End If
-                ' Create a document for the specific functionality
-                CreateDocument functionName
-                
-                ' Handle verification-specific functionality
-                If LCase(functionName) = "proposalverification" or  LCase(functionName)="policyverification" Then                    
-			sheetName="New$"
-			query = "SELECT * FROM [" & sheetName & "A4:CZ500]"
-			set rsMappingSheet=data.GetExcelFileAsDisconnectedRecordSet(Environment("CONTROLLER_EXCEL_FILE_PATH"),query)             
-                    call data.Create_CLS_EASE_MappingDictionary(rsMappingSheet,"Ease Fields",ENVIRONMENT("TC_ID"))
-                    data.SetRecordset rsDataSheet
-                    CreateVerificationExcel functionName,testDataSheet
-                    
-                End If
-                ' Execute the action using the class instance
-                Call GetClassInstance(oAction, functionName)
-                On Error Resume Next
-                Execute "Call oAction" ' Execute the action dynamically
-                If err.number<>0 Then
-                	' Handle failure scenarios
-	                report.StatusWithScreenShot "Fail", "Failed to Execute Functionality " & functionName
-	                word.AddSectionWithScreenShot "Failed to Execute Functionality " & Chr(34) & functionName & Chr(34)
-	                If lcase(On_failure) = "go to next testcase" Then
-	                    Exit Sub ' Skip to the next test case on failure
-	                End If
-                End If                
-                On Error GoTo 0
-            End If
-        Next
-    Else
-        MsgBox "Flow not found: " & functionality ' Display an error if the flow is not found
-    End If
-End Sub
-
 ## Run Specific part by reading data from excel.Dubug and Dry Run purpose only
 
 'ENVIRONMENT("TC_ID")="TC001"
@@ -1504,7 +1509,6 @@ End Sub
 
 cls.getPage.WebEdit().set data.getDataByfield("UserNase")
 
-```
 
 ## UFT Web Objects Guide
 
